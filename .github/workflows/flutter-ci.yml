@@ -1,0 +1,65 @@
+name: 📱 Flutter CI — Build & Test
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'citysync_app/**'
+      - '.github/workflows/flutter-ci.yml'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'citysync_app/**'
+
+jobs:
+  build-and-test:
+    name: Analyze, Test & Build Flutter APK
+    runs-on: ubuntu-latest
+
+    steps:
+      # ─── Checkout ──────────────────────────────────────────────────────────
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      # ─── Flutter Setup ─────────────────────────────────────────────────────
+      - name: 🐦 Set up Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.0'
+          channel: 'stable'
+          cache: true
+
+      # ─── Java Setup (needed for Android builds) ───────────────────────────
+      - name: ☕ Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      # ─── Dependencies ──────────────────────────────────────────────────────
+      - name: 📦 Install Flutter packages
+        working-directory: citysync_app
+        run: flutter pub get
+
+      # ─── Lint / Analyze ────────────────────────────────────────────────────
+      - name: 🔍 Flutter analyze (lint)
+        working-directory: citysync_app
+        run: flutter analyze --no-fatal-infos
+
+      # ─── Unit & Widget Tests ───────────────────────────────────────────────
+      - name: 🧪 Run Flutter tests
+        working-directory: citysync_app
+        run: flutter test --reporter github
+
+      # ─── Build Android APK (debug) ─────────────────────────────────────────
+      - name: 🏗️ Build Android APK (debug)
+        working-directory: citysync_app
+        run: flutter build apk --debug --no-pub
+
+      # ─── Upload APK artifact ────────────────────────────────────────────────
+      - name: 📤 Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: citysync-debug-apk
+          path: citysync_app/build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 14

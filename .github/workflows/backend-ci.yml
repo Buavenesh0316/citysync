@@ -1,0 +1,177 @@
+name: 🐍 Backend CI — Flask + E2E Tests
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'CitySync_web&Backend/**'
+      - '.github/workflows/backend-ci.yml'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'CitySync_web&Backend/**'
+
+jobs:
+  test:
+    name: Run Flask E2E Test Suite
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          MYSQL_DATABASE: ${{ secrets.DB_NAME }}
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -u root -p$MYSQL_ROOT_PASSWORD"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      # ─── Checkout ──────────────────────────────────────────────────────────
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      # ─── Python Setup ──────────────────────────────────────────────────────
+      - name: 🐍 Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: 'CitySync_web&Backend/requirements.txt'
+
+      - name: 📦 Install Python dependencies
+        working-directory: CitySync_web&Backend
+        run: pip install -r requirements.txt selenium openpyxl
+
+      # ─── Chrome Setup ──────────────────────────────────────────────────────
+      - name: 🌐 Set up Chrome (headless)
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+
+      # ─── Database Setup ─────────────────────────────────────────────────────
+      - name: 🗄️ Import database schema and seed data
+        run: |
+          mysql -h 127.0.0.1 -u root -p"${{ secrets.DB_PASSWORD }}" < CitySync_web&Backend/tests/db_setup.sql
+        env:
+          MYSQL_PWD: ${{ secrets.DB_PASSWORD }}
+
+      # ─── Environment Variables ──────────────────────────────────────────────
+      - name: 🔐 Create .env config for app
+        working-directory: CitySync_web&Backend
+        run: |
+          echo "DB_HOST=127.0.0.1" >> .env
+          echo "DB_USER=root" >> .env
+          echo "DB_PASSWORD=${{ secrets.DB_PASSWORD }}" >> .env
+          echo "DB_NAME=${{ secrets.DB_NAME }}" >> .env
+          echo "TOMTOM_KEY=${{ secrets.TOMTOM_KEY }}" >> .env
+
+      # ─── Patch app.py to use env vars (for CI only) ─────────────────────────
+      - name: 🔧 Patch hardcoded DB credentials in app.py for CI
+        working-directory: CitySync_web&Backend
+        run: |
+          python - <<'PYEOF'
+          import re
+
+          with open("app.py", "r", encoding="utf-8") as f:
+              content = f.read()
+
+          # Replace hardcoded DB connection block
+          old_block = '''db = mysql.connector.connect(
+              host="localhost",
+              user="root",
+              password="Buva@0316",
+              database="citysync",
+              autocommit=True
+          )'''
+
+          new_block = '''import os as _os
+          db = mysql.connector.connect(
+              host=_os.environ.get("DB_HOST", "localhost"),
+              user=_os.environ.get("DB_USER", "root"),
+              password=_os.environ.get("DB_PASSWORD", ""),
+              database=_os.environ.get("DB_NAME", "citysync"),
+              autocommit=True
+          )'''
+
+          content = content.replace(old_block, new_block)
+
+          # Replace new_db() function
+          old_new_db = '''def new_db():
+              return mysql.connector.connect(
+                  host="localhost",
+                  user="root",
+                  password="Buva@0316",
+                  database="citysync",
+                  autocommit=True
+              )'''
+
+          new_new_db = '''def new_db():
+              return mysql.connector.connect(
+                  host=_os.environ.get("DB_HOST", "localhost"),
+                  user=_os.environ.get("DB_USER", "root"),
+                  password=_os.environ.get("DB_PASSWORD", ""),
+                  database=_os.environ.get("DB_NAME", "citysync"),
+                  autocommit=True
+              )'''
+
+          content = content.replace(old_new_db, new_new_db)
+
+          with open("app.py", "w", encoding="utf-8") as f:
+              f.write(content)
+
+          print("Patched app.py successfully.")
+          PYEOF
+
+      # ─── Run Tests ──────────────────────────────────────────────────────────
+      - name: 🧪 Run E2E Selenium Test Suite
+        working-directory: CitySync_web&Backend
+        env:
+          DB_HOST: "127.0.0.1"
+          DB_USER: "root"
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          TOMTOM_KEY: ${{ secrets.TOMTOM_KEY }}
+          DISPLAY: ":99"
+        run: |
+          # Patch DB credentials in run_tests.py for CI environment
+          python - <<'PYEOF'
+          import re
+
+          with open("tests/run_tests.py", "r", encoding="utf-8") as f:
+              content = f.read()
+
+          import os
+          content = content.replace('DB_HOST         = "localhost"', f'DB_HOST         = os.environ.get("DB_HOST", "127.0.0.1")')
+          content = content.replace('DB_USER         = "root"', f'DB_USER         = os.environ.get("DB_USER", "root")')
+          content = content.replace('DB_PASSWORD     = "Buva@0316"', f'DB_PASSWORD     = os.environ.get("DB_PASSWORD", "")')
+          content = content.replace('DB_NAME         = "citysync"', f'DB_NAME         = os.environ.get("DB_NAME", "citysync")')
+
+          with open("tests/run_tests.py", "w", encoding="utf-8") as f:
+              f.write(content)
+
+          print("Patched run_tests.py successfully.")
+          PYEOF
+
+          # Run the test suite
+          python tests/run_tests.py
+
+      # ─── Upload Artifacts ────────────────────────────────────────────────────
+      - name: 📊 Upload Excel Test Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: citysync-e2e-test-report
+          path: CitySync_web&Backend/E2E_Test_Report_CitySync_*.xlsx
+          if-no-files-found: warn
+
+      - name: 📋 Upload Server Log (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-log
+          path: CitySync_web&Backend/server.log
