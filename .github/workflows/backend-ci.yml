@@ -22,13 +22,15 @@ jobs:
         env:
           MYSQL_ROOT_PASSWORD: ${{ secrets.DB_PASSWORD }}
           MYSQL_DATABASE: ${{ secrets.DB_NAME }}
+          MYSQL_ROOT_HOST: '%'
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="mysqladmin ping -h localhost -u root -p$MYSQL_ROOT_PASSWORD"
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -u root --password=${{ secrets.DB_PASSWORD }}"
           --health-interval=10s
           --health-timeout=5s
-          --health-retries=10
+          --health-retries=15
+          --health-start-period=30s
 
     steps:
       # ─── Checkout ──────────────────────────────────────────────────────────
@@ -53,79 +55,36 @@ jobs:
         with:
           chrome-version: stable
 
+      # ─── Wait for MySQL ─────────────────────────────────────────────────────
+      - name: ⏳ Wait for MySQL to be ready
+        run: |
+          echo "Waiting for MySQL to be available..."
+          for i in {1..30}; do
+            if mysqladmin ping -h 127.0.0.1 -u root --password="${{ secrets.DB_PASSWORD }}" --silent 2>/dev/null; then
+              echo "MySQL is ready!"
+              break
+            fi
+            echo "Attempt $i/30 — waiting 3s..."
+            sleep 3
+          done
+
       # ─── Database Setup ─────────────────────────────────────────────────────
       - name: 🗄️ Import database schema and seed data
-        run: |
-          mysql -h 127.0.0.1 -u root -p"${{ secrets.DB_PASSWORD }}" < CitySync_web&Backend/tests/db_setup.sql
         env:
           MYSQL_PWD: ${{ secrets.DB_PASSWORD }}
+        run: |
+          mysql -h 127.0.0.1 -u root < 'CitySync_web&Backend/tests/db_setup.sql'
 
-      # ─── Environment Variables ──────────────────────────────────────────────
-      - name: 🔐 Create .env config for app
+      # ─── Patch app.py to use env vars ──────────────────────────────────────
+      - name: 🔧 Patch hardcoded credentials for CI
         working-directory: CitySync_web&Backend
         run: |
-          echo "DB_HOST=127.0.0.1" >> .env
-          echo "DB_USER=root" >> .env
-          echo "DB_PASSWORD=${{ secrets.DB_PASSWORD }}" >> .env
-          echo "DB_NAME=${{ secrets.DB_NAME }}" >> .env
-          echo "TOMTOM_KEY=${{ secrets.TOMTOM_KEY }}" >> .env
-
-      # ─── Patch app.py to use env vars (for CI only) ─────────────────────────
-      - name: 🔧 Patch hardcoded DB credentials in app.py for CI
-        working-directory: CitySync_web&Backend
-        run: |
-          python - <<'PYEOF'
-          import re
-
-          with open("app.py", "r", encoding="utf-8") as f:
-              content = f.read()
-
-          # Replace hardcoded DB connection block
-          old_block = '''db = mysql.connector.connect(
-              host="localhost",
-              user="root",
-              password="Buva@0316",
-              database="citysync",
-              autocommit=True
-          )'''
-
-          new_block = '''import os as _os
-          db = mysql.connector.connect(
-              host=_os.environ.get("DB_HOST", "localhost"),
-              user=_os.environ.get("DB_USER", "root"),
-              password=_os.environ.get("DB_PASSWORD", ""),
-              database=_os.environ.get("DB_NAME", "citysync"),
-              autocommit=True
-          )'''
-
-          content = content.replace(old_block, new_block)
-
-          # Replace new_db() function
-          old_new_db = '''def new_db():
-              return mysql.connector.connect(
-                  host="localhost",
-                  user="root",
-                  password="Buva@0316",
-                  database="citysync",
-                  autocommit=True
-              )'''
-
-          new_new_db = '''def new_db():
-              return mysql.connector.connect(
-                  host=_os.environ.get("DB_HOST", "localhost"),
-                  user=_os.environ.get("DB_USER", "root"),
-                  password=_os.environ.get("DB_PASSWORD", ""),
-                  database=_os.environ.get("DB_NAME", "citysync"),
-                  autocommit=True
-              )'''
-
-          content = content.replace(old_new_db, new_new_db)
-
-          with open("app.py", "w", encoding="utf-8") as f:
-              f.write(content)
-
-          print("Patched app.py successfully.")
-          PYEOF
+          python patch_ci.py
+        env:
+          DB_HOST: "127.0.0.1"
+          DB_USER: "root"
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_NAME: ${{ secrets.DB_NAME }}
 
       # ─── Run Tests ──────────────────────────────────────────────────────────
       - name: 🧪 Run E2E Selenium Test Suite
@@ -136,29 +95,7 @@ jobs:
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           DB_NAME: ${{ secrets.DB_NAME }}
           TOMTOM_KEY: ${{ secrets.TOMTOM_KEY }}
-          DISPLAY: ":99"
-        run: |
-          # Patch DB credentials in run_tests.py for CI environment
-          python - <<'PYEOF'
-          import re
-
-          with open("tests/run_tests.py", "r", encoding="utf-8") as f:
-              content = f.read()
-
-          import os
-          content = content.replace('DB_HOST         = "localhost"', f'DB_HOST         = os.environ.get("DB_HOST", "127.0.0.1")')
-          content = content.replace('DB_USER         = "root"', f'DB_USER         = os.environ.get("DB_USER", "root")')
-          content = content.replace('DB_PASSWORD     = "Buva@0316"', f'DB_PASSWORD     = os.environ.get("DB_PASSWORD", "")')
-          content = content.replace('DB_NAME         = "citysync"', f'DB_NAME         = os.environ.get("DB_NAME", "citysync")')
-
-          with open("tests/run_tests.py", "w", encoding="utf-8") as f:
-              f.write(content)
-
-          print("Patched run_tests.py successfully.")
-          PYEOF
-
-          # Run the test suite
-          python tests/run_tests.py
+        run: python tests/run_tests.py
 
       # ─── Upload Artifacts ────────────────────────────────────────────────────
       - name: 📊 Upload Excel Test Report
