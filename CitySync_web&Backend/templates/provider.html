@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ type }} Department Dashboard - CitySync</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/provider.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+    <div class="page-wrap">
+
+        <!-- ── Top bar ─────────────────────────────────────────────── -->
+        <div class="topbar">
+            <div>
+                <div class="brand">
+                    <i class="fa-solid fa-city"></i> CitySync
+                </div>
+                <div class="topbar-sub">Department Provider Dashboard</div>
+            </div>
+            <div class="dept-badge">
+                <i class="fa-solid fa-hard-hat"></i>
+                {{ type }} Department
+            </div>
+        </div>
+
+        <!-- ── Hero ───────────────────────────────────────────────── -->
+        <div class="hero">
+            <p class="mini-title">CitySync • Provider Portal</p>
+            <h1>{{ type }} Department Dashboard</h1>
+            <p>Manage assigned complaints, accept new issues, and track your work progress.</p>
+        </div>
+
+        <!-- ── Stats row ──────────────────────────────────────────── -->
+        <div class="stats-row">
+            <div class="stat-box new">
+                <h3>{{ new_complaints | length }}</h3>
+                <p>New Complaints</p>
+            </div>
+            <div class="stat-box progress">
+                <h3>{{ my_complaints | length }}</h3>
+                <p>My Work</p>
+            </div>
+            <div class="stat-box done">
+                <h3>{{ new_complaints | length + my_complaints | length }}</h3>
+                <p>Total</p>
+            </div>
+        </div>
+
+        <!-- ── New Complaints ─────────────────────────────────────── -->
+        <div class="panel">
+            <div class="panel-title">
+                <i class="fa-solid fa-inbox"></i>
+                New Complaints
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Location</th>
+                            <th>Image</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in new_complaints %}
+                        <tr>
+                            <td><span class="id-badge">#{{ c[0] }}</span></td>
+                            <td>{{ c[2] }}</td>
+                            <td>{{ c[3] }}</td>
+                            <td>
+                                {% if c[4] == 'High' %}
+                                <span class="badge badge-pending">High</span>
+                                {% elif c[4] == 'Medium' %}
+                                <span class="badge badge-progress">Medium</span>
+                                {% else %}
+                                <span class="badge badge-low">{{ c[4] }}</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="badge badge-pending">{{ c[5] }}</span></td>
+                            <td>{{ c[6] }}</td>
+                            <td><img src="/image/{{ c[0] }}" class="complaint-img" onerror="this.style.display='none'">
+                            </td>
+                            <td>
+                                <a href="/accept/{{ c[0] }}/{{ phone }}" class="btn-accept">
+                                    <i class="fa-solid fa-check"></i> Accept
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr class="empty-row">
+                            <td colspan="8">
+                                <i class="fa-solid fa-inbox"
+                                    style="font-size:1.5rem;margin-bottom:8px;display:block;"></i>
+                                No new complaints
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ── My Work ────────────────────────────────────────────── -->
+        <div class="panel">
+            <div class="panel-title">
+                <i class="fa-solid fa-hard-hat"></i>
+                My Work (In Progress)
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Location</th>
+                            <th>Image</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in my_complaints %}
+                        <tr>
+                            <td><span class="id-badge">#{{ c[0] }}</span></td>
+                            <td>{{ c[2] }}</td>
+                            <td>{{ c[3] }}</td>
+                            <td>
+                                {% if c[4] == 'High' %}
+                                <span class="badge badge-pending">High</span>
+                                {% elif c[4] == 'Medium' %}
+                                <span class="badge badge-progress">Medium</span>
+                                {% else %}
+                                <span class="badge badge-low">{{ c[4] }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if c[5] == 'In Progress' %}
+                                <span class="badge badge-progress">In Progress</span>
+                                {% elif c[5] == 'Completed' %}
+                                <span class="badge badge-done">Completed</span>
+                                {% else %}
+                                <span class="badge badge-low">{{ c[5] }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ c[6] }}</td>
+                            <td><img src="/image/{{ c[0] }}" class="complaint-img" onerror="this.style.display='none'">
+                            </td>
+                            <td>
+                                {% if 'Progress' in c[5] %}
+                                <a href="/complete_by_staff/{{ c[0] }}" class="btn-complete">
+                                    <i class="fa-solid fa-circle-check"></i> Mark Completed
+                                </a>
+                                {% elif c[5] == 'Completed' %}
+                                <span class="completed-tag">
+                                    <i class="fa-solid fa-circle-check"></i> Completed
+                                </span>
+                                {% else %}
+                                <span style="color:rgba(255,255,255,0.3);">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr class="empty-row">
+                            <td colspan="8">
+                                <i class="fa-solid fa-hard-hat"
+                                    style="font-size:1.5rem;margin-bottom:8px;display:block;"></i>
+                                No work assigned yet
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ── Map ────────────────────────────────────────────────── -->
+        <div class="map-card">
+            <div class="map-title">
+                <i class="fa-solid fa-map-location-dot"></i>
+                Complaint Locations on Map
+            </div>
+            <div id="map"></div>
+            <div class="map-help">
+                <i class="fa-solid fa-circle-info"></i>
+                Click a pin to view complaint details.
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        var map = L.map('map').setView([13.0827, 80.2707], 12);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        var complaints = {{ (new_complaints + my_complaints) | tojson }};
+
+        for (let i = 0; i < complaints.length; i++) {
+            let c = complaints[i];
+            if (c.length > 9 && c[7] && c[8]) {
+                L.marker([c[7], c[8]])
+                    .addTo(map)
+                    .bindPopup(
+                        '<b>#' + c[0] + '</b><br>' +
+                        c[2] + '<br>' +
+                        '<span style="color:#9ca3af">' + (c[6] || '') + '</span>'
+                    );
+            }
+        }
+    </script>
+
+</body>
+
+</html>

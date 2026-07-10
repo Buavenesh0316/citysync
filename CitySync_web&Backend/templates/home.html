@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CitySync — Smart City Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
+    <style>
+        :root {
+            --bg: #050810;
+            --surface: #0d1220;
+            --surface2: #131928;
+            --border: rgba(255, 255, 255, 0.07);
+            --border2: rgba(255, 255, 255, 0.12);
+            --blue: #4f8ef7;
+            --blue2: #2563eb;
+            --green: #10d98c;
+            --green2: #059669;
+            --amber: #f59e0b;
+            --purple: #8b5cf6;
+            --text: #f0f4ff;
+            --text2: rgba(240, 244, 255, 0.55);
+            --text3: rgba(240, 244, 255, 0.25);
+            --font-display: 'Syne', sans-serif;
+            --font-body: 'DM Sans', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── Noise texture overlay ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── Gradient mesh ── */
+        .mesh {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .mesh-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+        }
+
+        .mesh-orb-1 {
+            width: 600px;
+            height: 600px;
+            background: rgba(37, 99, 235, 0.12);
+            top: -200px;
+            left: -150px;
+        }
+
+        .mesh-orb-2 {
+            width: 500px;
+            height: 500px;
+            background: rgba(139, 92, 246, 0.1);
+            top: 20%;
+            right: -150px;
+            animation: drift 12s ease-in-out infinite alternate;
+        }
+
+        .mesh-orb-3 {
+            width: 400px;
+            height: 400px;
+            background: rgba(16, 217, 140, 0.07);
+            bottom: 10%;
+            left: 20%;
+            animation: drift 15s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes drift {
+            from {
+                transform: translate(0, 0);
+            }
+
+            to {
+                transform: translate(30px, -40px);
+            }
+        }
+
+        /* ── Wrapper ── */
+        .wrap {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 32px 60px;
+        }
+
+        /* ── Nav bar ── */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 0 28px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 40px;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--blue2), var(--purple));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            box-shadow: 0 0 30px rgba(79, 142, 247, 0.3);
+        }
+
+        .nav-title {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-title span {
+            color: var(--blue);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .nav-badge {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 16px;
+            background: var(--surface2);
+            border: 1px solid var(--border2);
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text2);
+        }
+
+        .nav-badge i {
+            color: var(--blue);
+            font-size: 0.75rem;
+        }
+
+        .live-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(16, 217, 140, 0.08);
+            border: 1px solid rgba(16, 217, 140, 0.2);
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--green);
+            letter-spacing: 0.5px;
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--green);
+            animation: livepulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes livepulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1)
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.3)
+            }
+        }
+
+        /* ── Hero section ── */
+        .hero {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        /* ── Weather card ── */
+        .weather-card {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.15) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border: 1px solid rgba(79, 142, 247, 0.2);
+            border-radius: 24px;
+            padding: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .weather-card::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 160px;
+            height: 160px;
+            background: radial-gradient(circle, rgba(79, 142, 247, 0.15), transparent 70%);
+            pointer-events: none;
+        }
+
+        .weather-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text3);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .weather-main {
+            display: flex;
+            align-items: flex-end;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .weather-icon-big {
+            font-size: 4rem;
+            line-height: 1;
+        }
+
+        .weather-temp-big {
+            font-family: var(--font-display);
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -2px;
+        }
+
+        .weather-desc-col {
+            padding-bottom: 4px;
+        }
+
+        .weather-cond {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text2);
+            margin-bottom: 4px;
+        }
+
+        .weather-loc {
+            font-size: 0.78rem;
+            color: var(--text3);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .weather-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+        }
+
+        .weather-detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .weather-detail-val {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .weather-detail-lbl {
+            font-size: 0.72rem;
+            color: var(--text3);
+        }
+
+        .weather-loading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text3);
+            font-size: 0.9rem;
+            height: 100%;
+        }
+
+        /* ── Stats card ── */
+        .stats-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .stats-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text3);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+            flex: 1;
+        }
+
+        .stat-block {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .stat-icon-wrap {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+        }
+
+        .stat-number {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -1px;
+        }
+
+        .stat-lbl {
+            font-size: 0.72rem;
+            color: var(--text3);
+            font-weight: 500;
+        }
+
+        /* ── Module cards ── */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .module-card {
+            position: relative;
+            border-radius: 24px;
+            padding: 32px;
+            overflow: hidden;
+            text-decoration: none;
+            color: var(--text);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+            display: block;
+        }
+
+        .module-card:hover {
+            transform: translateY(-4px);
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .module-card-city {
+            background: linear-gradient(135deg, #1a2a6c 0%, #2d1b69 50%, #11143a 100%);
+            border: 1px solid rgba(79, 142, 247, 0.2);
+            box-shadow: 0 20px 60px rgba(37, 99, 235, 0.15);
+        }
+
+        .module-card-city:hover {
+            box-shadow: 0 30px 80px rgba(37, 99, 235, 0.25);
+        }
+
+        .module-card-transport {
+            background: linear-gradient(135deg, #0a2a1a 0%, #0d2d2d 50%, #071a2a 100%);
+            border: 1px solid rgba(16, 217, 140, 0.15);
+            box-shadow: 0 20px 60px rgba(16, 217, 140, 0.08);
+        }
+
+        .module-card-transport:hover {
+            box-shadow: 0 30px 80px rgba(16, 217, 140, 0.15);
+        }
+
+        .module-glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            pointer-events: none;
+        }
+
+        .city-glow {
+            width: 250px;
+            height: 250px;
+            background: rgba(79, 142, 247, 0.2);
+            top: -80px;
+            right: -60px;
+        }
+
+        .transport-glow {
+            width: 250px;
+            height: 250px;
+            background: rgba(16, 217, 140, 0.15);
+            top: -80px;
+            right: -60px;
+        }
+
+        .module-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .city-tag {
+            background: rgba(79, 142, 247, 0.12);
+            border: 1px solid rgba(79, 142, 247, 0.25);
+            color: #93bbff;
+        }
+
+        .transport-tag {
+            background: rgba(16, 217, 140, 0.1);
+            border: 1px solid rgba(16, 217, 140, 0.2);
+            color: #5effc4;
+        }
+
+        .module-title {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.5px;
+            margin-bottom: 12px;
+        }
+
+        .module-desc {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.55);
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .module-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 28px;
+        }
+
+        .chip {
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .module-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 22px;
+            border-radius: 14px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            transition: gap 0.2s ease;
+        }
+
+        .module-card:hover .module-cta {
+            gap: 14px;
+        }
+
+        .city-cta {
+            background: rgba(79, 142, 247, 0.2);
+            border: 1px solid rgba(79, 142, 247, 0.3);
+            color: #93bbff;
+        }
+
+        .transport-cta {
+            background: rgba(16, 217, 140, 0.15);
+            border: 1px solid rgba(16, 217, 140, 0.25);
+            color: #5effc4;
+        }
+
+        .module-num {
+            position: absolute;
+            bottom: 28px;
+            right: 32px;
+            font-family: var(--font-display);
+            font-size: 6rem;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.03);
+            line-height: 1;
+            pointer-events: none;
+        }
+
+        /* ── Map section ── */
+        .map-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            overflow: hidden;
+        }
+
+        .map-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px 16px;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .map-title-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .map-title-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(79, 142, 247, 0.1);
+            border: 1px solid rgba(79, 142, 247, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--blue);
+            font-size: 0.9rem;
+        }
+
+        .map-title {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .map-subtitle {
+            font-size: 0.78rem;
+            color: var(--text3);
+            margin-top: 1px;
+        }
+
+        .map-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .map-toggle {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border2);
+            background: var(--surface2);
+            color: var(--text2);
+            font-size: 0.78rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .map-toggle:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .map-toggle.active {
+            background: rgba(79, 142, 247, 0.15);
+            border-color: rgba(79, 142, 247, 0.4);
+            color: var(--text);
+        }
+
+        .toggle-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        #map {
+            height: 460px;
+        }
+
+        .map-footer {
+            padding: 14px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .map-legend-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-line {
+            width: 20px;
+            height: 3px;
+            border-radius: 2px;
+        }
+
+        .legend-circle {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .legend-text {
+            font-size: 0.75rem;
+            color: var(--text3);
+        }
+
+        .traffic-legend {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-left: auto;
+        }
+
+        .traffic-legend-title {
+            font-size: 0.72rem;
+            color: var(--text3);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .traffic-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .traffic-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.72rem;
+            color: var(--text3);
+        }
+
+        /* ── Footer badge ── */
+        .footer-badge {
+            text-align: center;
+            margin-top: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--text3);
+            font-size: 0.78rem;
+        }
+
+        .footer-badge i {
+            color: var(--blue);
+        }
+
+        /* ── Transport strip ── */
+        .transport-strip {
+            background: linear-gradient(90deg, var(--bg), rgba(13, 18, 32, 0.95), var(--bg));
+            border-bottom: 1px solid var(--border);
+            height: 52px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .strip-track {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 1px;
+        }
+
+        .strip-track-bus {
+            bottom: 12px;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .strip-track-metro {
+            bottom: 28px;
+            background: rgba(79, 142, 247, 0.1);
+        }
+
+        .strip-vehicle {
+            position: absolute;
+            font-size: 22px;
+        }
+
+        .strip-vehicle.bus {
+            bottom: 2px;
+            animation: vehiclemove 6s linear infinite;
+        }
+
+        .strip-vehicle.metro {
+            bottom: 18px;
+            font-size: 18px;
+            animation: vehiclemove 5s linear infinite;
+            animation-delay: 2s;
+        }
+
+        .strip-city-label {
+            position: absolute;
+            top: 50%;
+            left: 24px;
+            transform: translateY(-50%);
+            font-size: 9px;
+            letter-spacing: 3px;
+            color: var(--text3);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        @keyframes vehiclemove {
+            from {
+                left: -60px;
+            }
+
+            to {
+                left: 110%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .wrap {
+                padding: 0 16px 40px;
+            }
+
+            .hero {
+                grid-template-columns: 1fr;
+            }
+
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .map-controls {
+                display: none;
+            }
+        }
+
+        /* ── News section ── */
+        .news-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            overflow: hidden;
+            margin-top: 24px;
+        }
+
+        .news-section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .news-section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .news-icon-wrap {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--amber);
+            font-size: 0.9rem;
+        }
+
+        .news-title-text {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .news-subtitle {
+            font-size: 0.78rem;
+            color: var(--text3);
+            margin-top: 1px;
+        }
+
+        .news-grid-inner {
+            padding: 16px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .news-item-link {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            padding: 14px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--text);
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .news-item-link:hover {
+            border-color: rgba(245, 158, 11, 0.3);
+            background: rgba(245, 158, 11, 0.04);
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .news-num-badge {
+            min-width: 26px;
+            height: 26px;
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--amber);
+            margin-top: 1px;
+            flex-shrink: 0;
+        }
+
+        .news-item-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+            line-height: 1.45;
+            margin-bottom: 4px;
+        }
+
+        .news-item-desc {
+            font-size: 0.75rem;
+            color: var(--text3);
+            line-height: 1.45;
+        }
+
+        .news-arrow {
+            margin-left: auto;
+            color: var(--text3);
+            font-size: 0.75rem;
+            margin-top: 2px;
+            flex-shrink: 0;
+            transition: color 0.2s;
+        }
+
+        .news-item-link:hover .news-arrow {
+            color: var(--amber);
+        }
+
+        .news-loading {
+            padding: 20px 24px;
+            color: var(--text3);
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="mesh">
+        <div class="mesh-orb mesh-orb-1"></div>
+        <div class="mesh-orb mesh-orb-2"></div>
+        <div class="mesh-orb mesh-orb-3"></div>
+    </div>
+
+    <!-- Transport strip -->
+    <div class="transport-strip">
+        <div class="strip-track strip-track-bus"></div>
+        <div class="strip-track strip-track-metro"></div>
+        <div class="strip-vehicle bus">🚌</div>
+        <div class="strip-vehicle metro">🚇</div>
+        <div class="strip-city-label">Chennai Smart City</div>
+    </div>
+
+    <div class="wrap">
+
+        <!-- Nav -->
+        <nav>
+            <div class="nav-brand">
+                <div class="nav-logo"><i class="fa-solid fa-city"></i></div>
+                <div class="nav-title">City<span>Sync</span></div>
+            </div>
+            <div class="nav-right">
+                <div class="live-pill">
+                    <div class="live-dot"></div>LIVE
+                </div>
+                <div class="nav-badge"><i class="fa-solid fa-shield-halved"></i> {{ name }}</div>
+            </div>
+        </nav>
+
+        <!-- Hero: Weather + Stats -->
+        <div class="hero">
+
+            <!-- Weather -->
+            <div class="weather-card" id="weatherCard">
+                <div class="weather-loading"><i class="fa-solid fa-circle-notch fa-spin"></i> Fetching Chennai
+                    weather...</div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-card">
+                <div class="stats-label"><i class="fa-solid fa-chart-simple"></i> City Overview</div>
+                <div class="stats-grid">
+                    <div class="stat-block">
+                        <div class="stat-icon-wrap" style="background:rgba(79,142,247,0.12);color:#4f8ef7"><i
+                                class="fa-solid fa-train-subway"></i></div>
+                        <div class="stat-number" style="color:#4f8ef7">2</div>
+                        <div class="stat-lbl">Metro Lines</div>
+                    </div>
+                    <div class="stat-block">
+                        <div class="stat-icon-wrap" style="background:rgba(16,217,140,0.1);color:#10d98c"><i
+                                class="fa-solid fa-bus"></i></div>
+                        <div class="stat-number" style="color:#10d98c">146</div>
+                        <div class="stat-lbl">Bus Routes</div>
+                    </div>
+                    <div class="stat-block">
+                        <div class="stat-icon-wrap" style="background:rgba(245,158,11,0.1);color:#f59e0b"><i
+                                class="fa-solid fa-location-dot"></i></div>
+                        <div class="stat-number" style="color:#f59e0b">38</div>
+                        <div class="stat-lbl">Stations</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Module cards -->
+        <div class="modules-grid">
+
+            <a href="/user_dashboard" class="module-card module-card-city">
+                <div class="module-glow city-glow"></div>
+                <div class="module-num">01</div>
+                <div class="module-tag city-tag"><i class="fa-solid fa-city"></i> Module 1</div>
+                <div class="module-title">City<br>Issues</div>
+                <div class="module-desc">Report road, water, electricity & sanitation problems. AI automatically
+                    categorizes and prioritizes your complaint.</div>
+                <div class="module-chips">
+                    <span class="chip">🛣️ Road</span>
+                    <span class="chip">💧 Water</span>
+                    <span class="chip">⚡ Electricity</span>
+                    <span class="chip">♻️ Sanitation</span>
+                    <span class="chip">🤖 AI Priority</span>
+                </div>
+                <div class="module-cta city-cta">
+                    Get Started <i class="fa-solid fa-arrow-right"></i>
+                </div>
+            </a>
+
+            <a href="/transport" class="module-card module-card-transport">
+                <div class="module-glow transport-glow"></div>
+                <div class="module-num">02</div>
+                <div class="module-tag transport-tag"><i class="fa-solid fa-train-subway"></i> Module 2</div>
+                <div class="module-title">Public<br>Transport</div>
+                <div class="module-desc">Find the best Metro & Bus routes across Chennai. AI recommends the fastest path
+                    based on live traffic.</div>
+                <div class="module-chips">
+                    <span class="chip">🚇 Metro</span>
+                    <span class="chip">🚌 MTC Bus</span>
+                    <span class="chip">🗺️ Route Finder</span>
+                    <span class="chip">🚦 Live Traffic</span>
+                    <span class="chip">⭐ AI Pick</span>
+                </div>
+                <div class="module-cta transport-cta">
+                    Plan Route <i class="fa-solid fa-arrow-right"></i>
+                </div>
+            </a>
+
+        </div>
+
+        <!-- Events + Chat buttons -->
+        <div style="display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap;">
+            <a href="/events"
+                style="flex:1;min-width:180px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;border-radius:16px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);color:#f59e0b;text-decoration:none;font-weight:700;font-size:0.9rem;transition:0.2s;"
+                onmouseover="this.style.background='rgba(245,158,11,0.15)'"
+                onmouseout="this.style.background='rgba(245,158,11,0.08)'">
+                <i class="fa-solid fa-calendar-days"></i> Chennai Events
+            </a>
+            <a href="/chat"
+                style="flex:1;min-width:180px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;border-radius:16px;background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.2);color:#c4b5fd;text-decoration:none;font-weight:700;font-size:0.9rem;transition:0.2s;"
+                onmouseover="this.style.background='rgba(139,92,246,0.15)'"
+                onmouseout="this.style.background='rgba(139,92,246,0.08)'">
+                <i class="fa-solid fa-robot"></i> Chennai AI Assistant
+            </a>
+        </div>
+
+        <!-- Map section -->
+        <div class="map-section">
+            <div class="map-header">
+                <div class="map-title-group">
+                    <div class="map-title-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+                    <div>
+                        <div class="map-title">Chennai City Map</div>
+                        <div class="map-subtitle">Live metro lines, traffic flow & complaint hotspots</div>
+                    </div>
+                </div>
+                <div class="map-controls">
+                    <div class="map-toggle active" id="toggleTraffic" onclick="toggleLayer('traffic')">
+                        <div class="toggle-dot" style="background:#f59e0b"></div> Traffic
+                    </div>
+                    <div class="map-toggle active" id="toggleMetro" onclick="toggleLayer('metro')">
+                        <div class="toggle-dot" style="background:#4f8ef7"></div> Metro
+                    </div>
+                    <div class="map-toggle active" id="toggleComplaints" onclick="toggleLayer('complaints')">
+                        <div class="toggle-dot" style="background:#ef4444"></div> Complaints
+                    </div>
+                </div>
+            </div>
+
+            <div id="map"></div>
+
+            <div class="map-footer">
+                <div class="map-legend-group">
+                    <div class="legend-line" style="background:#4f8ef7"></div>
+                    <div class="legend-text">Blue Line</div>
+                </div>
+                <div class="map-legend-group">
+                    <div class="legend-line" style="background:#10d98c"></div>
+                    <div class="legend-text">Green Line</div>
+                </div>
+                <div class="map-legend-group">
+                    <div class="legend-circle" style="background:#ef4444;border-color:white"></div>
+                    <div class="legend-text">Complaints</div>
+                </div>
+                <div class="traffic-legend">
+                    <div class="traffic-legend-title">Traffic</div>
+                    <div class="traffic-item">
+                        <div class="traffic-dot" style="background:#22c55e;box-shadow:0 0 6px #22c55e"></div>Free
+                    </div>
+                    <div class="traffic-item">
+                        <div class="traffic-dot" style="background:#f59e0b;box-shadow:0 0 6px #f59e0b"></div>Slow
+                    </div>
+                    <div class="traffic-item">
+                        <div class="traffic-dot" style="background:#ef4444;box-shadow:0 0 6px #ef4444"></div>Heavy
+                    </div>
+                    <div class="traffic-item">
+                        <div class="traffic-dot" style="background:#450a0a"></div>Jam
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- City News Section -->
+        <div class="news-section">
+            <div class="news-section-header">
+                <div class="news-section-title">
+                    <div class="news-icon-wrap"><i class="fa-solid fa-newspaper"></i></div>
+                    <div>
+                        <div class="news-title-text">Chennai City News</div>
+                        <div class="news-subtitle">Latest updates from Chennai</div>
+                    </div>
+                </div>
+                <div class="live-pill">
+                    <div class="live-dot"></div>AUTO REFRESH
+                </div>
+            </div>
+            <div id="newsGrid" class="news-grid-inner">
+                <div class="news-loading"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading Chennai news...</div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer-badge">
+            <i class="fa-solid fa-microchip"></i>
+            AI-Powered Smart City Platform &nbsp;·&nbsp; Chennai, Tamil Nadu
+        </div>
+
+    </div>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        // ── Weather ───────────────────────────────────────────────────────
+        async function loadWeather() {
+            try {
+                const res = await fetch('https://wttr.in/Chennai?format=j1');
+                const d = await res.json();
+                const c = d.current_condition[0];
+                const code = parseInt(c.weatherCode);
+                let icon = '☀️';
+                if (code >= 200 && code < 300) icon = '⛈️';
+                else if (code >= 300 && code < 400) icon = '🌦️';
+                else if (code >= 500 && code < 600) icon = '🌧️';
+                else if (code >= 600 && code < 700) icon = '❄️';
+                else if (code >= 700 && code < 800) icon = '🌫️';
+                else if (code === 800) icon = '☀️';
+                else if (code > 800) icon = '⛅';
+
+                document.getElementById('weatherCard').innerHTML = `
+            <div class="weather-label"><i class="fa-solid fa-cloud-sun"></i> Current Conditions</div>
+            <div class="weather-main">
+                <div class="weather-icon-big">${icon}</div>
+                <div class="weather-desc-col">
+                    <div class="weather-temp-big">${c.temp_C}°</div>
+                    <div class="weather-cond">${c.weatherDesc[0].value}</div>
+                    <div class="weather-loc"><i class="fa-solid fa-location-dot"></i> Chennai, Tamil Nadu</div>
+                </div>
+            </div>
+            <div class="weather-details">
+                <div class="weather-detail-item">
+                    <div class="weather-detail-val" style="color:#4f8ef7">${c.humidity}%</div>
+                    <div class="weather-detail-lbl">Humidity</div>
+                </div>
+                <div class="weather-detail-item">
+                    <div class="weather-detail-val" style="color:#8b5cf6">${c.windspeedKmph} km/h</div>
+                    <div class="weather-detail-lbl">Wind Speed</div>
+                </div>
+                <div class="weather-detail-item">
+                    <div class="weather-detail-val" style="color:#f59e0b">${c.FeelsLikeC}°C</div>
+                    <div class="weather-detail-lbl">Feels Like</div>
+                </div>
+            </div>`;
+            } catch (e) {
+                document.getElementById('weatherCard').innerHTML = `
+            <div class="weather-label"><i class="fa-solid fa-cloud-sun"></i> Current Conditions</div>
+            <div class="weather-main">
+                <div class="weather-icon-big">🌤️</div>
+                <div class="weather-desc-col">
+                    <div class="weather-temp-big">--°</div>
+                    <div class="weather-cond">Unavailable</div>
+                    <div class="weather-loc"><i class="fa-solid fa-location-dot"></i> Chennai</div>
+                </div>
+            </div>`;
+            }
+        }
+
+        // ── Map ───────────────────────────────────────────────────────────
+        let map, trafficLayer, metroGroup, complaintsGroup;
+        let trafficOn = true, metroOn = true, complaintsOn = true;
+
+        function toggleLayer(type) {
+            if (type === 'traffic') {
+                trafficOn = !trafficOn;
+                document.getElementById('toggleTraffic').classList.toggle('active', trafficOn);
+                trafficOn ? map.addLayer(trafficLayer) : map.removeLayer(trafficLayer);
+            } else if (type === 'metro') {
+                metroOn = !metroOn;
+                document.getElementById('toggleMetro').classList.toggle('active', metroOn);
+                metroOn ? map.addLayer(metroGroup) : map.removeLayer(metroGroup);
+            } else {
+                complaintsOn = !complaintsOn;
+                document.getElementById('toggleComplaints').classList.toggle('active', complaintsOn);
+                complaintsOn ? map.addLayer(complaintsGroup) : map.removeLayer(complaintsGroup);
+            }
+        }
+
+        function initMap() {
+            map = L.map('map', { zoomControl: true }).setView([13.05, 80.22], 12);
+
+            // Dark-styled base map
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                attribution: '© OpenStreetMap © CARTO'
+            }).addTo(map);
+
+            // Traffic layer
+            trafficLayer = L.tileLayer(
+                'https://api.tomtom.com/traffic/map/4/tile/flow/relative-delay/{z}/{x}/{y}.png?key=qipp1IocDYzc3xVKNxksBxtg26Oblkrn',
+                { opacity: 0.5 }
+            ).addTo(map);
+
+            // Metro group
+            metroGroup = L.layerGroup().addTo(map);
+            fetch('/api/transport/metro').then(r => r.json()).then(data => {
+                const blue = data.stations.filter(s => s.line.includes('Blue'));
+                const green = data.stations.filter(s => s.line.includes('Green'));
+
+                if (blue.length > 1) {
+                    L.polyline(blue.map(s => [s.lat, s.lon]), { color: '#1e40af', weight: 8, opacity: 0.4 }).addTo(metroGroup);
+                    L.polyline(blue.map(s => [s.lat, s.lon]), { color: '#4f8ef7', weight: 4, opacity: 1 }).addTo(metroGroup);
+                }
+                if (green.length > 1) {
+                    L.polyline(green.map(s => [s.lat, s.lon]), { color: '#064e3b', weight: 8, opacity: 0.4 }).addTo(metroGroup);
+                    L.polyline(green.map(s => [s.lat, s.lon]), { color: '#10d98c', weight: 4, opacity: 1 }).addTo(metroGroup);
+                }
+
+                data.stations.forEach(s => {
+                    const isBlue = s.line.includes('Blue');
+                    const color = isBlue ? '#4f8ef7' : '#10d98c';
+                    const icon = L.divIcon({
+                        className: '',
+                        html: `<div style="width:9px;height:9px;border-radius:50%;background:${color};border:2px solid #0d1220;box-shadow:0 0 8px ${color}"></div>`,
+                        iconSize: [9, 9], iconAnchor: [4, 4]
+                    });
+                    L.marker([s.lat, s.lon], { icon }).addTo(metroGroup)
+                        .bindPopup(`<div style="font-family:'DM Sans',sans-serif;background:#0d1220;color:white;padding:8px 12px;border-radius:8px;min-width:130px"><b>${s.name}</b><br><span style="color:${color};font-size:11px">${s.line}</span><br><span style="color:#666;font-size:11px">Station ${s.order}</span></div>`, { className: 'dark-popup' });
+                });
+            });
+
+            // Complaints group
+            complaintsGroup = L.layerGroup().addTo(map);
+            fetch('/api/superadmin/stats').then(r => r.json()).then(data => {
+                L.control.attribution({ prefix: `<span style="color:#ef4444;font-weight:600">● ${data.total_complaints} complaints</span>` }).addTo(map);
+            }).catch(() => { });
+
+            fetch('/api/complaints/map').then(r => r.json()).then(data => {
+                if (data.complaints) {
+                    data.complaints.forEach(c => {
+                        if (c.lat && c.lon) {
+                            const statusColor = c.status === 'Completed' ? '#10d98c' : c.status === 'In Progress' ? '#4f8ef7' : '#f59e0b';
+                            const icon = L.divIcon({
+                                className: '',
+                                html: `<div style="width:11px;height:11px;border-radius:50%;background:#ef4444;border:2px solid #0d1220;box-shadow:0 0 10px rgba(239,68,68,0.6)"></div>`,
+                                iconSize: [11, 11], iconAnchor: [5, 5]
+                            });
+                            L.marker([c.lat, c.lon], { icon }).addTo(complaintsGroup)
+                                .bindPopup(`<div style="font-family:'DM Sans',sans-serif;background:#0d1220;color:white;padding:8px 12px;border-radius:8px;min-width:150px"><b>#${c.id} — ${c.category}</b><br><span style="color:${statusColor};font-size:11px">${c.status}</span><br><span style="color:#666;font-size:11px">${c.location || ''}</span></div>`);
+                        }
+                    });
+                }
+            }).catch(() => { });
+        }
+
+        // Inject dark popup style
+        const style = document.createElement('style');
+        style.textContent = `.leaflet-popup-content-wrapper { background: transparent !important; box-shadow: none !important; padding: 0 !important; } .leaflet-popup-tip { display: none; } .leaflet-popup-content { margin: 0 !important; }`;
+        document.head.appendChild(style);
+
+        loadWeather();
+        initMap();
+        setInterval(loadWeather, 600000);
+
+        async function loadNews() {
+            try {
+                const res = await fetch('/api/city/updates');
+                const data = await res.json();
+                if (!data.success) return;
+                const news = data.updates.news;
+                if (!news || news.length === 0) {
+                    document.getElementById('newsGrid').innerHTML = '<div class="news-loading">No news available right now.</div>';
+                    return;
+                }
+                const html = news.map((item, i) => `
+                    <a href="${item.link || '#'}" target="_blank" class="news-item-link">
+                        <div class="news-num-badge">${i + 1}</div>
+                        <div style="flex:1">
+                            <div class="news-item-title">${item.title}</div>
+                            ${item.desc ? `<div class="news-item-desc">${item.desc}</div>` : ''}
+                        </div>
+                        <i class="fa-solid fa-arrow-up-right-from-square news-arrow"></i>
+                    </a>`).join('');
+                document.getElementById('newsGrid').innerHTML = html;
+            } catch (e) {
+                document.getElementById('newsGrid').innerHTML = '<div class="news-loading">Unable to load news.</div>';
+            }
+        }
+
+        loadNews();
+        setInterval(loadNews, 300000);
+    </script>
+</body>
+
+</html>

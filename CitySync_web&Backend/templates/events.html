@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CitySync — Chennai Events</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/events.css">
+</head>
+
+<body>
+
+    <div class="mesh">
+        <div class="orb orb1"></div>
+        <div class="orb orb2"></div>
+    </div>
+
+    <div class="wrap">
+
+        <!-- Nav -->
+        <nav>
+            <a href="/home" class="nav-brand">
+                <div class="nav-logo"><i class="fa-solid fa-city"></i></div>
+                <div class="nav-title">City<span>Sync</span></div>
+            </a>
+            <a href="/home" class="nav-back">
+                <i class="fa-solid fa-arrow-left"></i> Back to Home
+            </a>
+        </nav>
+
+        <!-- Hero -->
+        <div class="hero">
+            <div class="hero-badge"><i class="fa-solid fa-calendar-days"></i> LIVE EVENTS</div>
+            <div class="hero-title">Chennai City <span>Events</span></div>
+            <div class="hero-subtitle">Discover concerts, sports, festivals & more happening in Chennai</div>
+        </div>
+
+        <!-- Stats bar -->
+        <div class="stats-bar">
+            <div class="events-count" id="eventsCount">Loading events...</div>
+            <button class="refresh-btn" onclick="loadEvents()">
+                <i class="fa-solid fa-rotate-right"></i> Refresh
+            </button>
+        </div>
+
+        <!-- Events grid -->
+        <div class="events-grid" id="eventsGrid">
+            <div class="loading-state">
+                <div class="loading-spinner">⚙️</div>
+                <div>Fetching Chennai events...</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let allEvents = [];
+
+        const genreEmojis = {
+            'Music': '🎵', 'Sports': '🏟️', 'Arts & Theatre': '🎭',
+            'Family': '👨‍👩‍👧', 'Film': '🎬', 'Miscellaneous': '🎪',
+            'Comedy': '😂', 'Food': '🍽️', 'default': '🎉'
+        };
+
+        function getGenreEmoji(genre) {
+            return genreEmojis[genre] || genreEmojis['default'];
+        }
+
+        function formatDate(dateStr, timeStr) {
+            if (!dateStr) return 'Date TBA';
+            const date = new Date(dateStr);
+            const options = { weekday: 'short', month: 'short', day: 'numeric' };
+            let formatted = date.toLocaleDateString('en-IN', options);
+            if (timeStr) {
+                const [h, m] = timeStr.split(':');
+                const hour = parseInt(h);
+                const ampm = hour >= 12 ? 'PM' : 'AM';
+                const hour12 = hour % 12 || 12;
+                formatted += ` · ${hour12}:${m} ${ampm}`;
+            }
+            return formatted;
+        }
+
+        function openEvent(url) {
+            if (url && url !== '#' && !url.endsWith('/events') && !url.endsWith('/events#')) {
+                window.open(url, '_blank', 'noopener');
+            }
+        }
+
+        function renderEvents() {
+            const grid = document.getElementById('eventsGrid');
+            const filtered = allEvents;
+
+            document.getElementById('eventsCount').innerHTML =
+                `Showing <span>${filtered.length}</span> events in Chennai`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🎪</div>
+                        <div class="empty-title">No events found</div>
+                        <div class="empty-desc">Check back later for Chennai events</div>
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(e => {
+                const emoji = getGenreEmoji(e.genre);
+                const imageHtml = e.image
+                    ? `<img src="${e.image}" class="event-image" alt="${e.name}" onerror="this.parentElement.innerHTML='<div class=event-image-placeholder>${emoji}</div>'">`
+                    : `<div class="event-image-placeholder">${emoji}</div>`;
+
+                return `
+                <div class="event-card" onclick="openEvent('${e.url}')">
+                    ${imageHtml}
+                    <div class="event-body">
+                        ${e.genre ? `<div class="event-genre">${emoji} ${e.genre}</div>` : ''}
+                        <div class="event-name">${e.name}</div>
+                        <div class="event-details">
+                            <div class="event-detail">
+                                <i class="fa-solid fa-calendar"></i>
+                                ${formatDate(e.date, e.time)}
+                            </div>
+                            ${e.venue ? `<div class="event-detail">
+                                <i class="fa-solid fa-location-dot"></i>
+                                ${e.venue}
+                            </div>` : ''}
+                        </div>
+                        <div class="event-cta">
+                            <span class="event-cta-text">View Details</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square event-cta-icon"></i>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        async function loadEvents() {
+            document.getElementById('eventsGrid').innerHTML = `
+                <div class="loading-state">
+                    <div class="loading-spinner">⚙️</div>
+                    <div>Fetching Chennai events...</div>
+                </div>`;
+            document.getElementById('eventsCount').textContent = 'Loading events...';
+
+            try {
+                const res = await fetch('/api/events');
+                const data = await res.json();
+
+                if (data.success && data.events.length > 0) {
+                    allEvents = data.events;
+                    renderEvents();
+                } else {
+                    allEvents = [];
+                    document.getElementById('eventsCount').innerHTML = `<span>0</span> events found`;
+                    document.getElementById('eventsGrid').innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">🎪</div>
+                            <div class="empty-title">No upcoming events found</div>
+                            <div class="empty-desc">Check back later for Chennai events</div>
+                        </div>`;
+                }
+            } catch (e) {
+                document.getElementById('eventsGrid').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">⚠️</div>
+                        <div class="empty-title">Could not load events</div>
+                        <div class="empty-desc">Please try again later</div>
+                    </div>`;
+            }
+        }
+
+        loadEvents();
+    </script>
+</body>
+
+</html>

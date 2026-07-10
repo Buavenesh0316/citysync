@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Report Civic Issue - CitySync</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/complaint.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body class="complaint-page">
+
+    <div class="complaint-shell">
+        <div class="complaint-hero">
+            <div>
+                <p class="eyebrow">CitySync • Module 1</p>
+                <h1>Report a Civic Issue</h1>
+                <p class="hero-text">
+                    Submit roads, water, electricity, sanitation, or infrastructure issues with image proof and map
+                    location.
+                </p>
+            </div>
+            <div class="hero-chip">
+                <i class="fa-solid fa-shield-heart"></i>
+                Smart Civic Reporting
+            </div>
+        </div>
+
+        <div class="complaint-grid">
+            <div class="complaint-card">
+                <form action="/submit_complaint" method="POST" enctype="multipart/form-data">
+                    <div class="section-title">Complaint Details</div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Upload Image</label>
+                        <input type="file" class="form-control glass-input" name="image" accept="image/*" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control glass-input" name="description" rows="5"
+                            placeholder="Describe the issue clearly..." required></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Location / Area</label>
+                        <input type="text" class="form-control glass-input" name="location"
+                            placeholder="Enter area name or address" required>
+                    </div>
+
+                    <input type="hidden" name="lat" id="lat">
+                    <input type="hidden" name="lon" id="lon">
+
+                    <div class="small-note">
+                        <i class="fa-solid fa-location-dot me-2"></i>
+                        Click on the map to pin the exact issue location.
+                    </div>
+
+                    <button type="submit" class="btn-grand-submit">
+                        <i class="fa-solid fa-paper-plane me-2"></i>Submit Complaint
+                    </button>
+                </form>
+            </div>
+
+            <div class="complaint-map-card">
+                <div class="section-title">Select Location on Map</div>
+                <div id="map" class="complaint-map"></div>
+
+                <div class="map-help">
+                    <i class="fa-solid fa-circle-info me-2"></i>
+                    After clicking the map, the pin will be saved automatically.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        var map = L.map('map').setView([13.0827, 80.2707], 12);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        var marker;
+
+        map.on('click', function (e) {
+            var lat = e.latlng.lat;
+            var lon = e.latlng.lng;
+
+            if (marker) {
+                map.removeLayer(marker);
+            }
+
+            marker = L.marker([lat, lon]).addTo(map);
+
+            document.getElementById("lat").value = lat;
+            document.getElementById("lon").value = lon;
+        });
+    </script>
+</body>
+
+</html>

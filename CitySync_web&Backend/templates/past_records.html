@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Past Complaint Records - CitySync</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/past_records.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body class="past-page">
+
+    <div class="past-container">
+
+        <!-- HEADER -->
+        <div class="past-header">
+            <div>
+                <p class="mini-title">CitySync • Complaint Archive</p>
+                <h1>Past Complaint Records</h1>
+                <p class="sub-text">
+                    View completed and closed civic complaints with department and resolution details.
+                </p>
+            </div>
+
+            <a href="/user_dashboard" class="back-btn">
+                <i class="fa-solid fa-arrow-left"></i>
+                Back Dashboard
+            </a>
+        </div>
+
+        <!-- TABLE CARD -->
+        <div class="table-card">
+
+            <div class="table-top">
+                <h2>
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    Complaint History
+                </h2>
+
+                <div class="record-count">
+                    {{ complaints|length }} Records
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Location</th>
+                            <th>Assigned Staff</th>
+                            <th>Contact</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for c in complaints %}
+                        <tr>
+
+                            <td>#{{ c[0] }}</td>
+
+                            <td class="desc">
+                                {{ c[2] }}
+                            </td>
+
+                            <td>
+                                <span class="badge category">
+                                    {{ c[3] }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="badge priority">
+                                    {{ c[4] }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="status closed">
+                                    {{ c[5] }}
+                                </span>
+                            </td>
+
+                            <td>{{ c[6] }}</td>
+
+                            <td>
+                                {{ c[11] if c|length > 11 and c[11] else 'Not Assigned' }}
+                            </td>
+
+                            <td>
+                                {{ c[12] if c|length > 12 and c[12] else '-' }}
+                            </td>
+
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+
+    </div>
+
+</body>
+
+</html>

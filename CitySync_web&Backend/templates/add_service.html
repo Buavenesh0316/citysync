@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Service Provider - CitySync</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/add_service.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+    <div class="service-container">
+
+        <!-- Header -->
+        <div class="service-header">
+            <p class="mini-title">CitySync • Service Registry</p>
+            <h1>Add Service Provider</h1>
+            <p class="sub-text">
+                Register skilled service providers to the smart-city network
+                for efficient complaint resolution.
+            </p>
+            <div class="header-badge">
+                <i class="fa-solid fa-home-repair-service"></i>
+                Service Registration
+            </div>
+        </div>
+
+        <!-- Form Card -->
+        <div class="form-card">
+
+            <div class="form-top">
+                <h2>
+                    <i class="fa-solid fa-user-plus"></i>
+                    Provider Details
+                </h2>
+                <p>Fill in the details to register this service provider.</p>
+            </div>
+
+            <form method="POST">
+
+                <!-- Name -->
+                <div class="input-group">
+                    <label>Provider Name</label>
+                    <div class="input-box">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" name="name" placeholder="Enter provider name" required>
+                    </div>
+                </div>
+
+                <!-- Service Type -->
+                <div class="input-group">
+                    <label>Service Type</label>
+                    <div class="type-grid">
+
+                        <label class="type-card electrician">
+                            <input type="radio" name="type" value="Electrician" required>
+                            <div class="icon-wrap">
+                                <i class="fa-solid fa-bolt"></i>
+                            </div>
+                            <div class="card-info">
+                                <span class="card-label">Electrician</span>
+                                <span class="card-desc">Wiring & repairs</span>
+                            </div>
+                        </label>
+
+                        <label class="type-card plumber">
+                            <input type="radio" name="type" value="Plumber">
+                            <div class="icon-wrap">
+                                <i class="fa-solid fa-droplet"></i>
+                            </div>
+                            <div class="card-info">
+                                <span class="card-label">Plumber</span>
+                                <span class="card-desc">Pipes & drainage</span>
+                            </div>
+                        </label>
+
+                        <label class="type-card mechanic">
+                            <input type="radio" name="type" value="Mechanic">
+                            <div class="icon-wrap">
+                                <i class="fa-solid fa-wrench"></i>
+                            </div>
+                            <div class="card-info">
+                                <span class="card-label">Mechanic</span>
+                                <span class="card-desc">Machinery repairs</span>
+                            </div>
+                        </label>
+
+                        <label class="type-card cleaner">
+                            <input type="radio" name="type" value="Cleaner">
+                            <div class="icon-wrap">
+                                <i class="fa-solid fa-broom"></i>
+                            </div>
+                            <div class="card-info">
+                                <span class="card-label">Cleaner</span>
+                                <span class="card-desc">Waste management</span>
+                            </div>
+                        </label>
+
+                    </div>
+                </div>
+
+                <!-- Phone -->
+                <div class="input-group">
+                    <label>Phone Number</label>
+                    <div class="input-box">
+                        <i class="fa-solid fa-phone"></i>
+                        <input type="text" name="phone" placeholder="Enter phone number" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    <i class="fa-solid fa-circle-plus"></i>
+                    Add Service
+                </button>
+
+            </form>
+        </div>
+    </div>
+
+</body>
+
+</html>

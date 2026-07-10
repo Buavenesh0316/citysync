@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CitySync - Grand Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="login-container">
+        <div class="logo-area">
+            <div class="glow-orb"></div>
+            <h2>CitySync</h2>
+            <p>Enter your realm</p>
+        </div>
+
+        <form action="/login" method="POST">
+
+            <div class="input-box">
+                <label>Email ID</label>
+                <input type="text" name="phone" required placeholder="name@domain.com">
+            </div>
+
+            <div class="input-box">
+                <label>Password</label>
+                <input type="password" name="password" required placeholder="••••••••">
+            </div>
+
+            <button type="submit" class="login-btn">
+                <span>Authenticate</span>
+                <div class="btn-glow"></div>
+            </button>
+
+        </form>
+
+        <div class="register-link">
+            <span>New Citizen?</span> <a href="/register">Join the Sync</a>
+        </div>
+    </div>
+
+</body>
+
+</html>

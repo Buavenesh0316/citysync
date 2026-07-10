@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Dashboard - CitySync</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg1: #0f172a;
+            --bg2: #1e3a8a;
+            --bg3: #7c3aed;
+            --glass: rgba(255, 255, 255, 0.10);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --text: #e5e7eb;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: white;
+            background:
+                radial-gradient(circle at top left, rgba(124, 58, 237, 0.45), transparent 35%),
+                radial-gradient(circle at top right, rgba(37, 99, 235, 0.45), transparent 30%),
+                linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+            background-attachment: fixed;
+        }
+
+        .page-wrap {
+            padding: 28px;
+        }
+
+        .topbar {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(14px);
+            border-radius: 22px;
+            padding: 18px 22px;
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .hero {
+            margin-top: 22px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.06));
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(14px);
+            border-radius: 28px;
+            padding: 30px;
+            box-shadow: 0 18px 55px rgba(0, 0, 0, 0.25);
+        }
+
+        .hero h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .hero p {
+            color: #dbeafe;
+            margin-bottom: 0;
+        }
+
+        .action-card {
+            background: rgba(255, 255, 255, 0.10);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(12px);
+            border-radius: 22px;
+            padding: 20px;
+            height: 100%;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.18);
+            transition: 0.25s ease;
+        }
+
+        .action-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+        }
+
+        .action-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            margin-bottom: 14px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+        }
+
+        .btn-grand {
+            border: none;
+            border-radius: 14px;
+            padding: 12px 18px;
+            font-weight: 700;
+            transition: 0.25s ease;
+        }
+
+        .btn-grand:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-issue {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white;
+        }
+
+        .btn-records {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+        }
+
+        .stats-box {
+            background: rgba(255, 255, 255, 0.10);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 18px;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.18);
+        }
+
+        .stats-box h3 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+
+        .stats-box p {
+            margin: 4px 0 0;
+            color: #dbeafe;
+        }
+
+        .panel {
+            margin-top: 22px;
+            background: rgba(255, 255, 255, 0.10);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(14px);
+            border-radius: 28px;
+            padding: 22px;
+            box-shadow: 0 18px 55px rgba(0, 0, 0, 0.25);
+        }
+
+        .panel-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-bottom: 18px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 12px;
+            color: white;
+        }
+
+        thead th {
+            padding: 14px 14px;
+            font-size: 0.9rem;
+            color: #bfdbfe;
+            border: none;
+        }
+
+        tbody tr {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            transition: 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.14);
+            transform: scale(1.005);
+        }
+
+        tbody td {
+            padding: 16px 14px;
+            vertical-align: middle;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        tbody tr td:first-child {
+            border-top-left-radius: 16px;
+            border-bottom-left-radius: 16px;
+        }
+
+        tbody tr td:last-child {
+            border-top-right-radius: 16px;
+            border-bottom-right-radius: 16px;
+        }
+
+        .badge-grand {
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background: #f59e0b;
+            color: #111827;
+        }
+
+        .status-progress {
+            background: #38bdf8;
+            color: #0f172a;
+        }
+
+        .status-completed {
+            background: #22c55e;
+            color: white;
+        }
+
+        .status-closed {
+            background: #9ca3af;
+            color: white;
+        }
+
+        .soft-badge {
+            display: inline-block;
+            padding: 7px 11px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+            font-size: 0.82rem;
+            margin-right: 6px;
+            margin-top: 4px;
+        }
+
+        .feedback-box {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 16px;
+            padding: 14px;
+        }
+
+        .feedback-input {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 12px;
+            padding: 10px 12px;
+            width: 100%;
+            outline: none;
+        }
+
+        .feedback-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .feedback-input:focus {
+            border-color: #93c5fd;
+            box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.25);
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 1.7rem;
+            }
+
+            .page-wrap {
+                padding: 16px;
+            }
+
+            .topbar,
+            .hero,
+            .panel,
+            .stats-box,
+            .action-card {
+                border-radius: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page-wrap">
+        <div class="topbar d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="brand"><i class="fa-solid fa-city me-2"></i>CitySync</div>
+                <small class="text-light">Citizen Complaint Dashboard</small>
+            </div>
+
+            <div class="text-end">
+                <span class="soft-badge"><i class="fa-solid fa-shield-heart me-1"></i>Smart City Portal</span>
+            </div>
+        </div>
+
+        <div class="hero">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <h1>My City Complaints</h1>
+                    <p>Raise issues, track progress, view assigned staff, and confirm completed work — all in one place.
+                    </p>
+                </div>
+                <div class="col-lg-4">
+                    <div class="stats-box text-center">
+                        <h3>{{ complaints|length }}</h3>
+                        <p>Active Complaints</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-1">
+            <div class="col-md-6">
+                <div class="action-card">
+                    <div class="action-icon"><i class="fa-solid fa-plus"></i></div>
+                    <h4 class="fw-bold">Raise New Issue</h4>
+                    <p class="text-light">Submit a civic complaint with location details and image proof.</p>
+                    <a href="/complaint" class="btn btn-grand btn-issue">
+                        <i class="fa-solid fa-pen-to-square me-2"></i>Raise New Issue
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="action-card">
+                    <div class="action-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                    <h4 class="fw-bold">Past Records</h4>
+                    <p class="text-light">Check closed complaints and past feedback submissions.</p>
+                    <a href="/past_records" class="btn btn-grand btn-records">
+                        <i class="fa-solid fa-folder-open me-2"></i>View Past Records
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title">
+                <i class="fa-solid fa-list-check me-2"></i>Complaint List
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Location</th>
+                            <th>Assigned Staff</th>
+                            <th>Contact</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for c in complaints %}
+                        <tr>
+                            <td>{{ c[0] }}</td>
+                            <td>{{ c[2] }}</td>
+                            <td>{{ c[3] }}</td>
+                            <td>
+                                {% if c[4] == 'High' %}
+                                <span class="badge-grand status-pending">High</span>
+                                {% elif c[4] == 'Medium' %}
+                                <span class="badge-grand status-progress">Medium</span>
+                                {% else %}
+                                <span class="badge-grand status-closed">{{ c[4] }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if c[5] == 'Pending' %}
+                                <span class="badge-grand status-pending">Pending</span>
+                                {% elif c[5] == 'In Progress' %}
+                                <span class="badge-grand status-progress">In Progress</span>
+                                {% elif c[5] == 'Completed' %}
+                                <span class="badge-grand status-completed">Completed</span>
+                                {% else %}
+                                <span class="badge-grand status-closed">{{ c[5] }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ c[6] }}</td>
+                            <td>{{ c[11] if c|length > 11 and c[11] else 'Not Assigned' }}</td>
+                            <td>{{ c[12] if c|length > 12 and c[12] else '-' }}</td>
+                            <td>
+                                {% if c[5] == 'Completed' %}
+                                <div class="feedback-box">
+                                    <form action="/confirm_done/{{ c[0] }}" method="POST">
+                                        <input type="text" name="feedback" class="feedback-input mb-2"
+                                            placeholder="Enter feedback" required>
+                                        <button type="submit" class="btn btn-grand btn-success w-100">
+                                            <i class="fa-solid fa-circle-check me-2"></i>Yes, Work Done
+                                        </button>
+                                    </form>
+                                </div>
+                                {% else %}
+                                <span class="text-light-50">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

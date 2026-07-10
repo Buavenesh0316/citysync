@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Public Transport - CitySync</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/transport.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+</head>
+
+<body>
+
+    <div class="page-wrap">
+
+        <!-- ── Top bar ──────────────────────────────────────────── -->
+        <div class="topbar">
+            <div>
+                <div class="brand"><i class="fa-solid fa-city me-2"></i>CitySync</div>
+                <small>Module 2 • Public Transport</small>
+            </div>
+            <div class="header-badges">
+                <span class="badge-chip metro"><i class="fa-solid fa-train-subway"></i> Chennai Metro</span>
+                <span class="badge-chip bus"><i class="fa-solid fa-bus"></i> MTC Bus</span>
+            </div>
+        </div>
+
+        <!-- ── Hero ─────────────────────────────────────────────── -->
+        <div class="hero">
+            <p class="mini-title">CitySync • Smart City Transport</p>
+            <h1>Chennai Public Transport</h1>
+            <p>Find the best route using Metro & Bus across Chennai</p>
+        </div>
+
+        <!-- ── Route Finder ─────────────────────────────────────── -->
+        <div class="finder-card">
+
+            <div class="finder-title">
+                <i class="fa-solid fa-route"></i>
+                Smart Route Finder
+            </div>
+            <p class="finder-sub">Enter your source and destination — AI finds the best Metro + Bus route</p>
+
+            <div class="finder-form">
+
+                <div class="input-group">
+                    <label><i class="fa-solid fa-location-dot"></i> From</label>
+                    <input type="text" id="source" placeholder="e.g. Koyambedu" list="locations-list"
+                        autocomplete="off">
+                </div>
+
+                <div class="swap-btn" onclick="swapLocations()">
+                    <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                </div>
+
+                <div class="input-group">
+                    <label><i class="fa-solid fa-flag-checkered"></i> To</label>
+                    <input type="text" id="destination" placeholder="e.g. Marina Beach" list="locations-list"
+                        autocomplete="off">
+                </div>
+
+                <datalist id="locations-list"></datalist>
+
+                <button class="find-btn" onclick="findRoute()">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    Find Route
+                </button>
+
+
+
+            </div>
+
+            <!-- Loading -->
+            <div id="loading" class="loading-box" style="display:none;">
+                <i class="fa-solid fa-circle-notch fa-spin"></i> Finding best route...
+            </div>
+
+            <!-- Results -->
+            <div id="results"></div>
+
+        </div>
+
+        <!-- ── Tabs ──────────────────────────────────────────────── -->
+        <div class="tab-bar">
+            <button class="tab-btn active" onclick="showTab('metro')">
+                <i class="fa-solid fa-train-subway"></i> Metro Stations
+            </button>
+            <button class="tab-btn" onclick="showTab('bus')">
+                <i class="fa-solid fa-bus"></i> Bus Routes
+            </button>
+            <button class="tab-btn" onclick="showTab('map')">
+                <i class="fa-solid fa-map"></i> Map View
+            </button>
+        </div>
+
+        <!-- ── Metro Tab ─────────────────────────────────────────── -->
+        <div id="tab-metro" class="tab-content active">
+            <div class="panel">
+                <div class="panel-title"><i class="fa-solid fa-train-subway"></i> Chennai Metro Stations</div>
+                <div id="metro-stations">Loading...</div>
+            </div>
+        </div>
+
+        <!-- ── Bus Tab ───────────────────────────────────────────── -->
+        <div id="tab-bus" class="tab-content">
+            <div class="panel">
+                <div class="panel-top">
+                    <div class="panel-title"><i class="fa-solid fa-bus"></i> MTC Bus Routes</div>
+                    <input type="text" id="bus-search" placeholder="Search by route no or place..."
+                        oninput="searchBus(this.value)" class="search-input">
+                </div>
+                <div id="bus-routes">Loading...</div>
+            </div>
+        </div>
+
+        <!-- ── Map Tab ───────────────────────────────────────────── -->
+        <div id="tab-map" class="tab-content">
+            <div class="panel">
+                <div class="panel-title"><i class="fa-solid fa-map-location-dot"></i> Metro Station Map</div>
+                <div id="map" style="height: 450px; border-radius: 18px; overflow: hidden;"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        // ── Load locations for autocomplete ───────────────────────
+        fetch('/api/transport/locations')
+            .then(r => r.json())
+            .then(data => {
+                const dl = document.getElementById('locations-list');
+                data.locations.forEach(loc => {
+                    const opt = document.createElement('option');
+                    opt.value = loc.name;
+                    dl.appendChild(opt);
+                });
+            });
+
+        // ── Load metro stations ───────────────────────────────────
+        function loadMetro() {
+            fetch('/api/transport/metro')
+                .then(r => r.json())
+                .then(data => {
+                    const container = document.getElementById('metro-stations');
+                    const lines = {};
+                    data.stations.forEach(s => {
+                        if (!lines[s.line]) lines[s.line] = [];
+                        lines[s.line].push(s);
+                    });
+
+                    let html = '';
+                    Object.keys(lines).forEach(line => {
+                        const color = line.includes('Blue') ? '#3b82f6' : '#22c55e';
+                        html += `<div class="metro-line">
+                            <div class="line-header" style="border-color:${color};color:${color}">
+                                <i class="fa-solid fa-train-subway"></i> ${line}
+                            </div>
+                            <div class="stations-list">`;
+                        lines[line].forEach((s, i) => {
+                            html += `<div class="station-item">
+                                <div class="station-dot" style="background:${color}"></div>
+                                <div class="station-info">
+                                    <span class="station-name">${s.name}</span>
+                                    <span class="station-order">Station ${s.order}</span>
+                                </div>
+                            </div>`;
+                        });
+                        html += `</div></div>`;
+                    });
+                    container.innerHTML = html;
+                });
+        }
+
+        // ── Load bus routes ───────────────────────────────────────
+        function loadBuses(search = '') {
+            fetch(`/api/transport/buses?search=${search}`)
+                .then(r => r.json())
+                .then(data => {
+                    const container = document.getElementById('bus-routes');
+                    if (!data.buses.length) {
+                        container.innerHTML = '<div class="empty-state">No routes found</div>';
+                        return;
+                    }
+                    let html = '';
+                    data.buses.forEach(bus => {
+                        html += `<div class="bus-card">
+                            <div class="bus-header">
+                                <span class="route-no">${bus.route_no}</span>
+                                <span class="route-name">${bus.route_name}</span>
+                                <span class="frequency"><i class="fa-solid fa-clock"></i> ${bus.frequency}</span>
+                            </div>
+                            <div class="bus-route">
+                                <span class="endpoint from"><i class="fa-solid fa-circle-dot"></i> ${bus.start}</span>
+                                <i class="fa-solid fa-arrow-right route-arrow"></i>
+                                <span class="endpoint to"><i class="fa-solid fa-flag-checkered"></i> ${bus.end}</span>
+                            </div>
+                            <div class="bus-timing">
+                                <span><i class="fa-solid fa-sun"></i> First: ${bus.first_bus}</span>
+                                <span><i class="fa-solid fa-moon"></i> Last: ${bus.last_bus}</span>
+                            </div>
+                            <div class="stops-list">
+                                ${bus.stops.map(s => `<span class="stop-chip">${s.trim()}</span>`).join('<i class="fa-solid fa-chevron-right stop-arrow"></i>')}
+                            </div>
+                        </div>`;
+                    });
+                    container.innerHTML = html;
+                });
+        }
+
+        // ── Search bus ────────────────────────────────────────────
+        function searchBus(val) {
+            loadBuses(val);
+        }
+
+        // ── Load map ──────────────────────────────────────────────
+        function loadMap() {
+            const map = L.map('map').setView([13.0827, 80.2707], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(map);
+
+            L.tileLayer(
+                'https://api.tomtom.com/traffic/map/4/tile/flow/relative-delay/{z}/{x}/{y}.png?key=qipp1IocDYzc3xVKNxksBxtg26Oblkrn',
+                { opacity: 0.5, attribution: '© TomTom' }
+            ).addTo(map);
+
+
+
+            fetch('/api/transport/metro')
+                .then(r => r.json())
+                .then(data => {
+                    const blueStations = data.stations.filter(s => s.line.includes('Blue'));
+                    const greenStations = data.stations.filter(s => s.line.includes('Green'));
+
+                    // Draw lines
+                    if (blueStations.length) {
+                        L.polyline(blueStations.map(s => [s.lat, s.lon]), {
+                            color: '#3b82f6', weight: 6, opacity: 1
+                        }).addTo(map);
+                    }
+                    if (greenStations.length) {
+                        L.polyline(greenStations.map(s => [s.lat, s.lon]), {
+                            color: '#000000', weight: 8, opacity: 0.5
+                        }).addTo(map);
+                        L.polyline(greenStations.map(s => [s.lat, s.lon]), {
+                            color: '#22c55e', weight: 5, opacity: 1
+                        }).addTo(map);
+                    }
+
+                    // Add markers
+                    data.stations.forEach(s => {
+                        const color = s.line.includes('Blue') ? '#3b82f6' : '#22c55e';
+                        const icon = L.divIcon({
+                            className: '',
+                            html: `<div style="width:14px;height:14px;border-radius:50%;background:${color};border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3)"></div>`,
+                            iconSize: [14, 14]
+                        });
+                        L.marker([s.lat, s.lon], { icon })
+                            .addTo(map)
+                            .bindPopup(`<b>${s.name}</b><br>${s.line}<br>Station ${s.order}`);
+                    });
+                });
+        }
+
+        // ── Tab switching ─────────────────────────────────────────
+        function showTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            event.target.closest('.tab-btn').classList.add('active');
+
+            if (tab === 'map') loadMap();
+        }
+
+        // ── Swap locations ────────────────────────────────────────
+        function swapLocations() {
+            const src = document.getElementById('source');
+            const dst = document.getElementById('destination');
+            [src.value, dst.value] = [dst.value, src.value];
+        }
+
+        // ── Find Route ────────────────────────────────────────────
+        function findRoute() {
+            const source = document.getElementById('source').value.trim();
+            const destination = document.getElementById('destination').value.trim();
+
+            if (!source || !destination) {
+                alert('Please enter both source and destination!');
+                return;
+            }
+
+            document.getElementById('loading').style.display = 'flex';
+            document.getElementById('results').innerHTML = '';
+
+            fetch('/api/transport/route', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ source, destination })
+            })
+                .then(r => r.json())
+                .then(data => {
+                    document.getElementById('loading').style.display = 'none';
+
+                    if (!data.success) {
+                        document.getElementById('results').innerHTML = `
+                        <div class="error-box">
+                            <i class="fa-solid fa-triangle-exclamation"></i> ${data.message}
+                        </div>`;
+                        return;
+                    }
+
+                    let html = `<div class="results-header">
+                    <i class="fa-solid fa-route"></i>
+                    Routes from <strong>${data.source}</strong> to <strong>${data.destination}</strong>
+                </div>`;
+
+                    if (data.traffic_message) {
+                        const colors = { 'low': '#22c55e', 'medium': '#f59e0b', 'high': '#ef4444', 'very_high': '#7f1d1d', 'unknown': '#60a5fa' };
+                        const bgColors = { 'low': 'rgba(34,197,94,0.1)', 'medium': 'rgba(245,158,11,0.1)', 'high': 'rgba(239,68,68,0.1)', 'very_high': 'rgba(127,29,29,0.2)', 'unknown': 'rgba(96,165,250,0.1)' };
+                        const color = colors[data.traffic_level] || '#60a5fa';
+                        const bg = bgColors[data.traffic_level] || 'rgba(96,165,250,0.1)';
+                        html += `<div style="padding:14px 18px;background:${bg};border:1px solid ${color}44;border-radius:14px;margin-bottom:14px;display:flex;align-items:center;gap:12px;">
+                        <div style="font-size:1.4rem">🚦</div>
+                        <div>
+                            <div style="color:${color};font-weight:700;font-size:0.85rem">Live Traffic Update</div>
+                            <div style="color:white;font-size:0.9rem;margin-top:2px">${data.traffic_message}</div>
+                        </div>
+                </div>`;
+                    }
+
+
+
+                    data.routes.forEach((route, idx) => {
+                        const isRecommended = route.type === 'metro_interchange' ||
+                            (route.type === 'metro_then_bus' && !data.routes.some(r => r.type === 'metro_interchange'));
+                        html += `<div class="route-card ${isRecommended ? 'recommended' : ''}">
+                        ${isRecommended ? '<div class="rec-badge"><i class="fa-solid fa-star"></i> Recommended</div>' : ''}
+                        <div class="route-label">${route.label}</div>
+                        <div class="route-meta">
+                            <span><i class="fa-solid fa-clock"></i> ${route.total_time}</span>
+                            <span><i class="fa-solid fa-indian-rupee-sign"></i> ${route.total_fare}</span>
+                        </div>
+                        <div class="route-steps">`;
+
+                        route.steps.forEach((step, si) => {
+                            html += `<div class="step">
+                            <div class="step-icon ${step.mode}">${step.icon}</div>
+                            <div class="step-detail">
+                                <div class="step-text">${step.detail}</div>
+                                <div class="step-meta">
+                                    ${step.time ? `<span><i class="fa-solid fa-clock"></i> ${step.time}</span>` : ''}
+                                    ${step.fare ? `<span><i class="fa-solid fa-indian-rupee-sign"></i> ${step.fare}</span>` : ''}
+                                    ${step.frequency ? `<span><i class="fa-solid fa-repeat"></i> Every ${step.frequency}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>`;
+                            if (si < route.steps.length - 1) {
+                                html += `<div class="step-connector"></div>`;
+                            }
+                        });
+
+                        html += `</div>`; // close route-steps
+                        html += `</div>`; // close route-cardS
+                    });
+
+                    document.getElementById('results').innerHTML = html;
+                })
+                .catch(err => {
+                    console.error('Error:', err);  // ← ADD THIS
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('results').innerHTML = `
+                    <div class="error-box">
+                        <i class="fa-solid fa-triangle-exclamation"></i> ${err.message || 'Connection failed. Try again.'}
+                    </div>`;
+                });
+        }
+
+        // ── Enter key support ─────────────────────────────────────
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Enter') findRoute();
+        });
+
+        // ── Initial load ──────────────────────────────────────────
+        loadMetro();
+        loadBuses();
+    </script>
+
+</body>
+
+</html>

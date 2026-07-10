@@ -1,0 +1,257 @@
+/* ── add_provider.css ── CitySync Design System ──────────────────── */
+
+:root {
+    --bg1: #0f172a;
+    --bg2: #1e3a8a;
+    --bg3: #7c3aed;
+    --glass: rgba(255, 255, 255, 0.08);
+    --glass-border: rgba(255, 255, 255, 0.15);
+    --text: #e5e7eb;
+    --blue: #3b82f6;
+    --purple: #7c3aed;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    color: white;
+    background:
+        radial-gradient(circle at top left, rgba(124, 58, 237, 0.45), transparent 35%),
+        radial-gradient(circle at top right, rgba(37, 99, 235, 0.45), transparent 30%),
+        linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+    background-attachment: fixed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+}
+
+.provider-container {
+    width: 100%;
+    max-width: 520px;
+}
+
+/* ── Header ───────────────────────────────────────────────────────── */
+.provider-header {
+    margin-bottom: 28px;
+}
+
+.mini-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: rgba(96, 165, 250, 0.8);
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+}
+
+.provider-header h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.sub-text {
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 8px 14px;
+    background: rgba(37, 99, 235, 0.2);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #93c5fd;
+}
+
+/* ── Form card ────────────────────────────────────────────────────── */
+.form-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(14px);
+    border-radius: 26px;
+    padding: 28px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.form-top {
+    margin-bottom: 24px;
+}
+
+.form-top h2 {
+    font-size: 1.2rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.form-top h2 i {
+    color: var(--blue);
+}
+
+.form-top p {
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 0.85rem;
+}
+
+/* ── Input groups ─────────────────────────────────────────────────── */
+.input-group {
+    margin-bottom: 18px;
+}
+
+.input-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 8px;
+}
+
+.input-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 14px 16px;
+    transition: border-color 0.2s;
+}
+
+.input-box:focus-within {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.input-box i {
+    color: rgba(255, 255, 255, 0.35);
+    font-size: 0.95rem;
+    width: 16px;
+}
+
+.input-box input,
+.input-box select {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+    font-size: 0.95rem;
+    width: 100%;
+    font-family: inherit;
+}
+
+.input-box input::placeholder {
+    color: rgba(255, 255, 255, 0.25);
+}
+
+.input-box select option {
+    background: #1e293b;
+    color: white;
+}
+
+/* ── readonly dept field ──────────────────────────────────────────── */
+.input-box.readonly {
+    background: rgba(59, 130, 246, 0.07);
+    border-color: rgba(59, 130, 246, 0.3);
+    cursor: not-allowed;
+}
+
+.input-box.readonly input {
+    color: #93c5fd;
+    font-weight: 600;
+    cursor: not-allowed;
+}
+
+/* ── Submit button ────────────────────────────────────────────────── */
+.submit-btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    color: white;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 8px;
+    box-shadow: 0 8px 24px rgba(59, 130, 246, 0.35);
+    transition: 0.25s ease;
+    letter-spacing: 0.3px;
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(59, 130, 246, 0.45);
+}
+
+.submit-btn:active {
+    transform: translateY(0);
+}
+
+/* ── Department selector cards ────────────────────────────────────── */
+.dept-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.dept-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 14px;
+    cursor: pointer;
+    transition: 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dept-card:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
+}
+
+.dept-card i {
+    font-size: 1.2rem;
+}
+
+.dept-card span {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* ── Responsive ───────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+    .provider-container {
+        max-width: 100%;
+    }
+
+    .form-card {
+        padding: 20px;
+        border-radius: 20px;
+    }
+
+    .provider-header h1 {
+        font-size: 1.6rem;
+    }
+}

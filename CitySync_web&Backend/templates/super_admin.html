@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CitySync — Super Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #050810;
+            --surface: #0d1220;
+            --surface2: #131928;
+            --border: rgba(255, 255, 255, 0.07);
+            --border2: rgba(255, 255, 255, 0.12);
+            --blue: #4f8ef7;
+            --green: #10d98c;
+            --amber: #f59e0b;
+            --red: #ef4444;
+            --purple: #8b5cf6;
+            --text: #f0f4ff;
+            --text2: rgba(240, 244, 255, 0.55);
+            --text3: rgba(240, 244, 255, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .orb1 {
+            width: 500px;
+            height: 500px;
+            background: rgba(37, 99, 235, 0.1);
+            top: -150px;
+            left: -100px;
+        }
+
+        .orb2 {
+            width: 400px;
+            height: 400px;
+            background: rgba(139, 92, 246, 0.08);
+            bottom: -100px;
+            right: -100px;
+        }
+
+        .wrap {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 28px 60px;
+        }
+
+        /* Nav */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 0 24px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 32px;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-logo {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            box-shadow: 0 0 20px rgba(79, 142, 247, 0.3);
+        }
+
+        .nav-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+        }
+
+        .nav-title span {
+            color: var(--blue);
+        }
+
+        .super-badge {
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.25);
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--purple);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Hero */
+        .hero {
+            margin-bottom: 32px;
+        }
+
+        .hero-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text3);
+            margin-bottom: 8px;
+        }
+
+        .hero-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 4px;
+        }
+
+        .hero-sub {
+            font-size: 0.9rem;
+            color: var(--text3);
+        }
+
+        /* Stats */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -30px;
+            right: -30px;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            opacity: 0.1;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .stat-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -1.5px;
+        }
+
+        .stat-lbl {
+            font-size: 0.72rem;
+            color: var(--text3);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-trend {
+            font-size: 0.75rem;
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 2px;
+        }
+
+        /* Departments grid */
+        .dept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .dept-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .dept-card:hover {
+            border-color: rgba(79, 142, 247, 0.3);
+        }
+
+        .dept-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .dept-name {
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dept-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+        }
+
+        .dept-count {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            line-height: 1;
+            color: var(--blue);
+        }
+
+        .dept-lbl {
+            font-size: 0.72rem;
+            color: var(--text3);
+        }
+
+        .dept-bar-wrap {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 2px;
+        }
+
+        .dept-bar {
+            height: 4px;
+            border-radius: 2px;
+            background: linear-gradient(90deg, var(--blue), var(--purple));
+            transition: width 0.5s ease;
+        }
+
+        .dept-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .dept-btn {
+            flex: 1;
+            padding: 8px;
+            border-radius: 9px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-align: center;
+            text-decoration: none;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .dept-btn-view {
+            background: rgba(79, 142, 247, 0.1);
+            border: 1px solid rgba(79, 142, 247, 0.2);
+            color: var(--blue);
+        }
+
+        .dept-btn-view:hover {
+            background: rgba(79, 142, 247, 0.2);
+        }
+
+        .dept-btn-add {
+            background: rgba(16, 217, 140, 0.1);
+            border: 1px solid rgba(16, 217, 140, 0.2);
+            color: var(--green);
+        }
+
+        .dept-btn-add:hover {
+            background: rgba(16, 217, 140, 0.2);
+        }
+
+        /* Create dept admin */
+        .create-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .create-header {
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .create-header-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--purple);
+            font-size: 0.85rem;
+        }
+
+        .create-header-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .create-body {
+            padding: 22px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-label {
+            font-size: 0.72rem;
+            color: var(--text3);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input {
+            background: var(--surface2);
+            border: 1px solid var(--border2);
+            border-radius: 10px;
+            padding: 10px 14px;
+            color: var(--text);
+            font-size: 0.85rem;
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .form-input:focus {
+            border-color: rgba(79, 142, 247, 0.4);
+        }
+
+        .form-input::placeholder {
+            color: var(--text3);
+        }
+
+        .form-select {
+            background: var(--surface2);
+            border: 1px solid var(--border2);
+            border-radius: 10px;
+            padding: 10px 14px;
+            color: var(--text);
+            font-size: 0.85rem;
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .submit-btn {
+            padding: 11px 24px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #7c3aed, #2563eb);
+            border: none;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            transition: 0.2s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(124, 58, 237, 0.3);
+        }
+
+        /* Section title */
+        .sec-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Syne', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .sec-title i {
+            color: var(--blue);
+            font-size: 0.9rem;
+        }
+
+        @media(max-width:768px) {
+            .stats-row {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .dept-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+
+    <div class="wrap">
+
+        <!-- Nav -->
+        <nav>
+            <div class="nav-brand">
+                <div class="nav-logo"><i class="fa-solid fa-city"></i></div>
+                <div class="nav-title">City<span>Sync</span></div>
+            </div>
+            <div class="super-badge"><i class="fa-solid fa-shield-halved"></i> Super Admin</div>
+        </nav>
+
+        <!-- Hero -->
+        <div class="hero">
+            <div class="hero-label">Control Center</div>
+            <div class="hero-title">City Operations Dashboard</div>
+            <div class="hero-sub">Monitor all departments, complaints, and staff across Chennai</div>
+        </div>
+
+        <!-- Stats (loaded via JS) -->
+        <div class="stats-row" id="statsRow">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(79,142,247,0.1);color:#4f8ef7"><i
+                        class="fa-solid fa-file-lines"></i></div>
+                <div class="stat-num" style="color:#4f8ef7" id="statTotal">—</div>
+                <div class="stat-lbl">Total Complaints</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(245,158,11,0.1);color:#f59e0b"><i
+                        class="fa-solid fa-clock"></i></div>
+                <div class="stat-num" style="color:#f59e0b" id="statActive">—</div>
+                <div class="stat-lbl">Active</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(16,217,140,0.1);color:#10d98c"><i
+                        class="fa-solid fa-circle-check"></i></div>
+                <div class="stat-num" style="color:#10d98c" id="statCompleted">—</div>
+                <div class="stat-lbl">Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(139,92,246,0.1);color:#8b5cf6"><i
+                        class="fa-solid fa-users"></i></div>
+                <div class="stat-num" style="color:#8b5cf6" id="statStaff">—</div>
+                <div class="stat-lbl">Total Staff</div>
+            </div>
+        </div>
+
+        <!-- Department Overview -->
+        <div class="sec-title"><i class="fa-solid fa-building"></i> Department Overview</div>
+        <div class="dept-grid">
+            {% set departments = [
+            {'name': 'Road', 'icon': '🛣️'},
+            {'name': 'Water', 'icon': '💧'},
+            {'name': 'Electricity', 'icon': '⚡'},
+            {'name': 'Sanitation', 'icon': '♻️'}
+            ] %}
+            {% for dept in departments %}
+            <div class="dept-card">
+                <div class="dept-card-header">
+                    <div class="dept-name">
+                        <div class="dept-icon">{{ dept.icon }}</div>
+                        {{ dept.name }}
+                    </div>
+                    <div
+                        style="font-size:0.72rem;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">
+                        Department</div>
+                </div>
+                <div class="dept-bar-wrap">
+                    <div class="dept-bar" style="width:60%"></div>
+                </div>
+                <div class="dept-actions">
+                    <a href="/dept_admin/{{ dept.name }}" class="dept-btn dept-btn-view">
+                        <i class="fa-solid fa-eye"></i> View
+                    </a>
+                    <a href="/add_staff/{{ dept.name }}" class="dept-btn dept-btn-add">
+                        <i class="fa-solid fa-user-plus"></i> Add Staff
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Create Dept Admin -->
+        <div class="create-section">
+            <div class="create-header">
+                <div class="create-header-icon"><i class="fa-solid fa-user-shield"></i></div>
+                <div>
+                    <div class="create-header-title">Create Department Admin</div>
+                    <div style="font-size:0.75rem;color:var(--text3);margin-top:1px;">Add a new admin to manage a
+                        department</div>
+                </div>
+            </div>
+            <div class="create-body">
+                <form action="/save_dept_admin" method="POST">
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" name="name" class="form-input" placeholder="Admin name" required>
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label">Phone</label>
+                            <input type="text" name="phone" class="form-input" placeholder="Phone number" required>
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label">Password</label>
+                            <input type="password" name="password" class="form-input" placeholder="Set password"
+                                required>
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label">Department</label>
+                            <select name="department" class="form-select" required>
+                                <option value="">Select...</option>
+                                <option value="Road">🛣️ Road</option>
+                                <option value="Water">💧 Water</option>
+                                <option value="Electricity">⚡ Electricity</option>
+                                <option value="Sanitation">♻️ Sanitation</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="submit-btn">
+                        <i class="fa-solid fa-user-plus"></i> Create Admin
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Load stats
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/superadmin/stats');
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('statTotal').textContent = data.total_complaints;
+                    document.getElementById('statActive').textContent = data.active_complaints;
+                    document.getElementById('statCompleted').textContent = data.completed_complaints;
+                    document.getElementById('statStaff').textContent = data.total_staff;
+                }
+            } catch (e) { }
+        }
+        loadStats();
+        setInterval(loadStats, 30000);
+    </script>
+</body>
+
+</html>

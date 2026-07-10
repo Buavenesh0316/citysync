@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback - CitySync</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+    <div class="feedback-container">
+
+        <!-- Header -->
+        <div class="feedback-header">
+            <p class="mini-title">CitySync • Service Review</p>
+            <h1>Provide Service Feedback</h1>
+            <p class="sub-text">
+                Rate the service quality and help us improve civic response times across the city.
+            </p>
+            <div class="header-badge">
+                <i class="fa-solid fa-star"></i>
+                Citizen Review
+            </div>
+        </div>
+
+        <!-- Form Card -->
+        <div class="form-card">
+
+            <div class="form-top">
+                <h2>
+                    <i class="fa-solid fa-comment-dots"></i>
+                    Your Feedback
+                </h2>
+                <p>Share your experience with the service provided.</p>
+            </div>
+
+            <form method="POST">
+
+                <!-- Star Rating -->
+                <div class="rating-group">
+                    <label>Rate the Service</label>
+                    <div class="stars">
+                        <input type="radio" name="rating" id="star5" value="5">
+                        <label for="star5"><i class="fa-solid fa-star"></i></label>
+                        <input type="radio" name="rating" id="star4" value="4">
+                        <label for="star4"><i class="fa-solid fa-star"></i></label>
+                        <input type="radio" name="rating" id="star3" value="3">
+                        <label for="star3"><i class="fa-solid fa-star"></i></label>
+                        <input type="radio" name="rating" id="star2" value="2">
+                        <label for="star2"><i class="fa-solid fa-star"></i></label>
+                        <input type="radio" name="rating" id="star1" value="1">
+                        <label for="star1"><i class="fa-solid fa-star"></i></label>
+                    </div>
+                </div>
+
+                <!-- Quick Tags -->
+                <div class="tags-group">
+                    <label class="group-label">Quick Tags <span
+                            style="color:rgba(255,255,255,0.3);font-weight:400;">(optional)</span></label>
+                    <div class="tags-wrap">
+                        <span class="tag-chip" onclick="this.classList.toggle('active')">⚡ Fast Response</span>
+                        <span class="tag-chip" onclick="this.classList.toggle('active')">✅ Professional</span>
+                        <span class="tag-chip" onclick="this.classList.toggle('active')">👍 Well Done</span>
+                        <span class="tag-chip" onclick="this.classList.toggle('active')">🔧 Needs Improvement</span>
+                        <span class="tag-chip" onclick="this.classList.toggle('active')">⏰ Delayed</span>
+                        <span class="tag-chip" onclick="this.classList.toggle('active')">👎 Poor Quality</span>
+                    </div>
+                </div>
+
+                <!-- Feedback Textarea -->
+                <div class="input-group">
+                    <label>Your Comments</label>
+                    <textarea name="feedback" class="feedback-textarea"
+                        placeholder="Share your experience with the service..." rows="5" required></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    Submit Feedback
+                </button>
+
+            </form>
+        </div>
+    </div>
+
+</body>
+
+</html>

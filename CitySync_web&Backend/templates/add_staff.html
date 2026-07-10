@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Staff - CitySync</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/add_staff.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body class="staff-page">
+
+    <div class="staff-container">
+
+        <!-- HEADER -->
+        <div class="staff-header">
+
+            <div>
+                <p class="mini-title">CitySync • Department Staff Management</p>
+
+                <h1>Add Department Staff</h1>
+
+                <p class="sub-text">
+                    Register and manage department staff members for efficient complaint handling and smart-city
+                    operations.
+                </p>
+            </div>
+
+            <div class="header-badge">
+                <i class="fa-solid fa-user-shield"></i>
+                Staff Registration
+            </div>
+
+        </div>
+
+        <!-- FORM CARD -->
+        <div class="form-card">
+
+            <div class="form-top">
+                <h2>
+                    <i class="fa-solid fa-user-plus"></i>
+                    Staff Details
+                </h2>
+
+                <p>
+                    Add new department staff members with secure credentials and department allocation.
+                </p>
+            </div>
+
+            <form action="/save_staff" method="POST" class="staff-form">
+
+                <input type="hidden" name="department" value="{{ department }}">
+
+                <div class="input-group">
+
+                    <label>Staff Name</label>
+
+                    <div class="input-box">
+                        <i class="fa-solid fa-user"></i>
+
+                        <input type="text" name="name" placeholder="Enter staff name" required>
+                    </div>
+
+                </div>
+
+                <div class="input-group">
+
+                    <label>Phone Number</label>
+
+                    <div class="input-box">
+                        <i class="fa-solid fa-phone"></i>
+
+                        <input type="text" name="phone" placeholder="Enter phone number" required>
+                    </div>
+
+                </div>
+
+                <div class="input-group">
+
+                    <label>Password</label>
+
+                    <div class="input-box">
+                        <i class="fa-solid fa-lock"></i>
+
+                        <input type="password" name="password" placeholder="Create secure password" required>
+                    </div>
+
+                </div>
+
+                <div class="input-group">
+
+                    <label>Department</label>
+
+                    <div class="input-box readonly">
+                        <i class="fa-solid fa-building"></i>
+
+                        <input type="text" value="{{ department }}" readonly>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="submit-btn">
+
+                    <i class="fa-solid fa-circle-plus"></i>
+                    Create Staff Account
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

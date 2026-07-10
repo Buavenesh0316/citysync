@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CitySync — Department Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #050810;
+            --surface: #0d1220;
+            --surface2: #131928;
+            --border: rgba(255, 255, 255, 0.07);
+            --border2: rgba(255, 255, 255, 0.12);
+            --blue: #4f8ef7;
+            --green: #10d98c;
+            --amber: #f59e0b;
+            --red: #ef4444;
+            --purple: #8b5cf6;
+            --text: #f0f4ff;
+            --text2: rgba(240, 244, 255, 0.55);
+            --text3: rgba(240, 244, 255, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wrap {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 28px 60px;
+        }
+
+        /* Nav */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 0 24px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 32px;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-logo {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            box-shadow: 0 0 20px rgba(79, 142, 247, 0.3);
+        }
+
+        .nav-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+        }
+
+        .nav-title span {
+            color: var(--blue);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dept-badge {
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(79, 142, 247, 0.1);
+            border: 1px solid rgba(79, 142, 247, 0.25);
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--blue);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .add-staff-btn {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 18px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            border: none;
+            color: white;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.2s;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+        }
+
+        .add-staff-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+            color: white;
+        }
+
+        /* Stats */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .stat-card-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+        }
+
+        .stat-card-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -1px;
+        }
+
+        .stat-card-lbl {
+            font-size: 0.72rem;
+            color: var(--text3);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Section header */
+        .section-hdr {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Syne', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .section-title i {
+            color: var(--blue);
+            font-size: 0.9rem;
+        }
+
+        /* Search box */
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            flex: 1;
+            background: var(--surface2);
+            border: 1px solid var(--border2);
+            border-radius: 12px;
+            padding: 10px 16px;
+            color: var(--text);
+            font-size: 0.88rem;
+            font-family: 'DM Sans', sans-serif;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: rgba(79, 142, 247, 0.4);
+        }
+
+        .search-input::placeholder {
+            color: var(--text3);
+        }
+
+        .search-btn {
+            padding: 10px 20px;
+            border-radius: 12px;
+            background: var(--blue);
+            border: none;
+            color: white;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+
+        .search-btn:hover {
+            background: #3b82f6;
+        }
+
+        /* Complaints table */
+        .table-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .table-head {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead tr {
+            background: var(--surface2);
+        }
+
+        thead th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background 0.15s;
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        tbody td {
+            padding: 14px 16px;
+            font-size: 0.85rem;
+            color: var(--text2);
+            vertical-align: middle;
+        }
+
+        .id-badge {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            color: var(--blue);
+            font-size: 0.82rem;
+        }
+
+        .desc-cell {
+            max-width: 200px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text);
+        }
+
+        /* Priority badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .badge-high {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #ef4444;
+        }
+
+        .badge-medium {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.25);
+            color: #f59e0b;
+        }
+
+        .badge-low {
+            background: rgba(16, 217, 140, 0.1);
+            border: 1px solid rgba(16, 217, 140, 0.25);
+            color: #10d98c;
+        }
+
+        .badge-pending {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+
+        .badge-progress {
+            background: rgba(79, 142, 247, 0.1);
+            border: 1px solid rgba(79, 142, 247, 0.2);
+            color: #4f8ef7;
+        }
+
+        .badge-completed {
+            background: rgba(16, 217, 140, 0.1);
+            border: 1px solid rgba(16, 217, 140, 0.2);
+            color: #10d98c;
+        }
+
+        .no-image {
+            font-size: 0.72rem;
+            color: var(--text3);
+        }
+
+        .view-img-btn {
+            padding: 4px 10px;
+            border-radius: 7px;
+            background: rgba(79, 142, 247, 0.1);
+            border: 1px solid rgba(79, 142, 247, 0.2);
+            color: var(--blue);
+            font-size: 0.72rem;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text3);
+        }
+
+        .empty-state i {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        /* Search result */
+        .search-result {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .search-result-title {
+            font-weight: 700;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        .search-result-title i {
+            color: var(--green);
+        }
+
+        .result-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+
+        .result-lbl {
+            color: var(--text3);
+            min-width: 120px;
+        }
+
+        .result-val {
+            color: var(--text);
+        }
+
+        @media(max-width:768px) {
+            .wrap {
+                padding: 0 14px 40px;
+            }
+
+            .stats-row {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            table {
+                font-size: 0.78rem;
+            }
+
+            thead th,
+            tbody td {
+                padding: 10px 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+
+        <!-- Nav -->
+        <nav>
+            <div class="nav-brand">
+                <div class="nav-logo"><i class="fa-solid fa-city"></i></div>
+                <div class="nav-title">City<span>Sync</span></div>
+            </div>
+            <div class="nav-right">
+                <div class="dept-badge"><i class="fa-solid fa-building"></i> {{ department }}</div>
+                <a href="/add_staff/{{ department }}" class="add-staff-btn">
+                    <i class="fa-solid fa-user-plus"></i> Add Staff
+                </a>
+            </div>
+        </nav>
+
+        <!-- Stats -->
+        <div class="stats-row">
+            {% set total = complaints|length %}
+            {% set pending = complaints|selectattr(4|string, 'equalto', 'Pending')|list|length %}
+            {% set in_progress = complaints|selectattr(5|string, 'equalto', 'In Progress')|list|length %}
+            {% set completed = complaints|selectattr(5|string, 'equalto', 'Completed')|list|length %}
+
+            <div class="stat-card">
+                <div class="stat-card-icon" style="background:rgba(79,142,247,0.1);color:#4f8ef7"><i
+                        class="fa-solid fa-list-check"></i></div>
+                <div class="stat-card-num" style="color:#4f8ef7">{{ complaints|length }}</div>
+                <div class="stat-card-lbl">Total Active</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-icon" style="background:rgba(245,158,11,0.1);color:#f59e0b"><i
+                        class="fa-solid fa-clock"></i></div>
+                <div class="stat-card-num" style="color:#f59e0b">
+                    {{ complaints|selectattr(5, 'equalto', 'Pending')|list|length }}
+                </div>
+                <div class="stat-card-lbl">Pending</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-icon" style="background:rgba(139,92,246,0.1);color:#8b5cf6"><i
+                        class="fa-solid fa-spinner"></i></div>
+                <div class="stat-card-num" style="color:#8b5cf6">
+                    {{ complaints|selectattr(5, 'equalto', 'In Progress')|list|length }}
+                </div>
+                <div class="stat-card-lbl">In Progress</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-icon" style="background:rgba(16,217,140,0.1);color:#10d98c"><i
+                        class="fa-solid fa-circle-check"></i></div>
+                <div class="stat-card-num" style="color:#10d98c">
+                    {{ complaints|selectattr(5, 'equalto', 'Completed')|list|length }}
+                </div>
+                <div class="stat-card-lbl">Completed</div>
+            </div>
+        </div>
+
+        <!-- Search -->
+        <form method="POST" action="/search" style="margin-bottom:28px;">
+            <div class="section-hdr">
+                <div class="section-title"><i class="fa-solid fa-magnifying-glass"></i> Search Past Records</div>
+            </div>
+            <div class="search-box">
+                <input type="number" name="id" class="search-input" placeholder="Enter Complaint ID...">
+                <button type="submit" class="search-btn"><i class="fa-solid fa-search"></i> Search</button>
+            </div>
+        </form>
+
+        <!-- Search Result -->
+        {% if search_result %}
+        <div class="search-result">
+            <div class="search-result-title"><i class="fa-solid fa-circle-check"></i> Search Result</div>
+            {% for c in search_result %}
+            <div class="result-row"><span class="result-lbl">ID</span><span class="result-val">#{{ c[0] }}</span></div>
+            <div class="result-row"><span class="result-lbl">Description</span><span class="result-val">{{ c[2]
+                    }}</span></div>
+            <div class="result-row"><span class="result-lbl">Category</span><span class="result-val">{{ c[3] }}</span>
+            </div>
+            <div class="result-row"><span class="result-lbl">Priority</span><span class="result-val">{{ c[4] }}</span>
+            </div>
+            <div class="result-row"><span class="result-lbl">Status</span><span class="result-val">{{ c[5] }}</span>
+            </div>
+            <div class="result-row"><span class="result-lbl">Location</span><span class="result-val">{{ c[6] }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Complaints Table -->
+        <div class="section-hdr">
+            <div class="section-title"><i class="fa-solid fa-triangle-exclamation"></i> Active Complaints</div>
+            <span style="font-size:0.8rem;color:var(--text3)">{{ complaints|length }} complaints</span>
+        </div>
+
+        <div class="table-wrap">
+            {% if complaints %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Description</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Location</th>
+                        <th>Image</th>
+                        <th>Assigned Staff</th>
+                        <th>Contact</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in complaints %}
+                    <tr>
+                        <td><span class="id-badge">#{{ c[0] }}</span></td>
+                        <td>
+                            <div class="desc-cell" title="{{ c[2] }}">{{ c[2] }}</div>
+                        </td>
+                        <td><span class="badge badge-medium">{{ c[3] }}</span></td>
+                        <td>
+                            {% if c[4] == 'High' %}
+                            <span class="badge badge-high"><i class="fa-solid fa-arrow-up"></i> High</span>
+                            {% elif c[4] == 'Medium' %}
+                            <span class="badge badge-medium"><i class="fa-solid fa-minus"></i> Medium</span>
+                            {% else %}
+                            <span class="badge badge-low"><i class="fa-solid fa-arrow-down"></i> Low</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if c[5] == 'Pending' %}
+                            <span class="badge badge-pending">⏳ Pending</span>
+                            {% elif c[5] == 'In Progress' %}
+                            <span class="badge badge-progress">🔧 In Progress</span>
+                            {% elif c[5] == 'Completed' %}
+                            <span class="badge badge-completed">✅ Completed</span>
+                            {% else %}
+                            <span class="badge">{{ c[5] }}</span>
+                            {% endif %}
+                        </td>
+                        <td style="color:var(--text2);">{{ c[6] or '—' }}</td>
+                        <td>
+                            {% if c[9] %}
+                            <a href="/image/{{ c[0] }}" target="_blank" class="view-img-btn">
+                                <i class="fa-solid fa-image"></i> View
+                            </a>
+                            {% else %}
+                            <span class="no-image">No image</span>
+                            {% endif %}
+                        </td>
+                        <td style="color:var(--text);">{{ c[10] or 'Not Assigned' }}</td>
+                        <td style="color:var(--text3);">{{ c[11] or '—' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <i class="fa-solid fa-inbox"></i>
+                <div style="font-size:1rem;font-weight:700;color:var(--text2);margin-bottom:6px;">No active complaints
+                </div>
+                <div style="font-size:0.85rem;">All complaints have been resolved!</div>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</body>
+
+</html>

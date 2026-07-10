@@ -1,0 +1,231 @@
+body.dept-page {
+    margin: 0;
+    font-family: "Segoe UI", sans-serif;
+    background:
+        radial-gradient(circle at top left, rgba(37, 99, 235, 0.25), transparent 28%),
+        radial-gradient(circle at top right, rgba(124, 58, 237, 0.25), transparent 28%),
+        linear-gradient(135deg, #0f172a, #111827, #1e293b);
+    color: white;
+    min-height: 100vh;
+}
+
+.dept-container {
+    max-width: 1450px;
+    margin: auto;
+    padding: 30px 20px;
+}
+
+.dept-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(16px);
+    border-radius: 28px;
+    padding: 30px;
+    margin-bottom: 28px;
+}
+
+.mini-title {
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: #93c5fd;
+    font-size: 0.78rem;
+    margin-bottom: 10px;
+}
+
+.dept-header h1 {
+    margin: 0;
+    font-size: 2.6rem;
+    font-weight: 800;
+}
+
+.sub-text {
+    margin-top: 10px;
+    color: #dbeafe;
+    line-height: 1.7;
+}
+
+.header-badge {
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    padding: 14px 20px;
+    border-radius: 16px;
+    font-weight: 700;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.control-card,
+.table-card,
+.search-card {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(16px);
+    border-radius: 26px;
+    padding: 24px;
+    margin-bottom: 28px;
+}
+
+.control-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.control-left h2,
+.table-top h2,
+.search-card h2 {
+    margin: 0;
+    font-size: 1.3rem;
+}
+
+.control-left p {
+    color: #dbeafe;
+    margin-top: 8px;
+}
+
+.add-btn {
+    text-decoration: none;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: white;
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-weight: 700;
+    transition: 0.3s;
+}
+
+.add-btn:hover {
+    transform: translateY(-2px);
+}
+
+.table-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.record-count {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-weight: 700;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+thead th {
+    padding: 18px;
+    text-align: left;
+    color: #bfdbfe;
+}
+
+tbody td {
+    padding: 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+tbody tr:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.desc {
+    min-width: 250px;
+    line-height: 1.6;
+}
+
+.badge {
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.category {
+    background: rgba(59, 130, 246, 0.2);
+    color: #93c5fd;
+}
+
+.priority {
+    background: rgba(168, 85, 247, 0.2);
+    color: #d8b4fe;
+}
+
+.status {
+    background: rgba(34, 197, 94, 0.2);
+    color: #86efac;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.complaint-img {
+    width: 120px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.search-form {
+    display: flex;
+    gap: 14px;
+    margin-top: 18px;
+}
+
+.search-form input {
+    flex: 1;
+    padding: 14px;
+    border-radius: 14px;
+    border: none;
+    outline: none;
+    background: rgba(255, 255, 255, 0.12);
+    color: white;
+}
+
+.search-form input::placeholder {
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.search-form button {
+    border: none;
+    padding: 14px 22px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+@media (max-width: 900px) {
+
+    .dept-header,
+    .control-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .dept-header h1 {
+        font-size: 2rem;
+    }
+
+    .search-form {
+        flex-direction: column;
+    }
+
+}
