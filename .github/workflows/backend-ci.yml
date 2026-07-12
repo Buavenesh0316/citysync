@@ -4,12 +4,12 @@ on:
   push:
     branches: [ main, develop ]
     paths:
-      - 'CitySync_web&Backend/**'
-      - '.github/workflows/backend-ci.yml'
+      - "CitySync_web&Backend/**"
+      - ".github/workflows/backend-ci.yml"
   pull_request:
     branches: [ main, develop ]
     paths:
-      - 'CitySync_web&Backend/**'
+      - "CitySync_web&Backend/**"
 
 jobs:
   test:
@@ -22,11 +22,11 @@ jobs:
         env:
           MYSQL_ROOT_PASSWORD: ${{ secrets.DB_PASSWORD }}
           MYSQL_DATABASE: ${{ secrets.DB_NAME }}
-          MYSQL_ROOT_HOST: '%'
+          MYSQL_ROOT_HOST: "%"
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -u root --password=${{ secrets.DB_PASSWORD }}"
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=15
@@ -41,13 +41,13 @@ jobs:
       - name: 🐍 Set up Python 3.11
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-          cache: 'pip'
-          cache-dependency-path: 'CitySync_web&Backend/requirements.txt'
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: "CitySync_web&Backend/requirements.txt"
 
       - name: 📦 Install Python dependencies
-        working-directory: CitySync_web&Backend
         run: pip install -r requirements.txt selenium openpyxl
+        working-directory: "CitySync_web&Backend"
 
       # ─── Chrome Setup ──────────────────────────────────────────────────────
       - name: 🌐 Set up Chrome (headless)
@@ -73,13 +73,12 @@ jobs:
         env:
           MYSQL_PWD: ${{ secrets.DB_PASSWORD }}
         run: |
-          mysql -h 127.0.0.1 -u root < 'CitySync_web&Backend/tests/db_setup.sql'
+          mysql -h 127.0.0.1 -u root < "CitySync_web&Backend/tests/db_setup.sql"
 
       # ─── Patch app.py to use env vars ──────────────────────────────────────
       - name: 🔧 Patch hardcoded credentials for CI
-        working-directory: CitySync_web&Backend
-        run: |
-          python patch_ci.py
+        working-directory: "CitySync_web&Backend"
+        run: python patch_ci.py
         env:
           DB_HOST: "127.0.0.1"
           DB_USER: "root"
@@ -88,7 +87,7 @@ jobs:
 
       # ─── Run Tests ──────────────────────────────────────────────────────────
       - name: 🧪 Run E2E Selenium Test Suite
-        working-directory: CitySync_web&Backend
+        working-directory: "CitySync_web&Backend"
         env:
           DB_HOST: "127.0.0.1"
           DB_USER: "root"
@@ -103,7 +102,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: citysync-e2e-test-report
-          path: CitySync_web&Backend/E2E_Test_Report_CitySync_*.xlsx
+          path: "CitySync_web&Backend/E2E_Test_Report_CitySync_*.xlsx"
           if-no-files-found: warn
 
       - name: 📋 Upload Server Log (on failure)
@@ -111,4 +110,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: server-log
-          path: CitySync_web&Backend/server.log
+          path: "CitySync_web&Backend/server.log"
