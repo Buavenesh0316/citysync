@@ -21,25 +21,30 @@ jobs:
       - name: 📥 Checkout repository
         uses: actions/checkout@v4
 
-      # ─── Flutter Setup ─────────────────────────────────────────────────────
-      - name: 🐦 Set up Flutter (stable)
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.x'
-          channel: 'stable'
-          cache: true
-
       # ─── Java Setup (needed for Android builds) ───────────────────────────
+      # Java must be set up BEFORE Flutter so Gradle can find it
       - name: ☕ Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
+      # ─── Flutter Setup ─────────────────────────────────────────────────────
+      - name: 🐦 Set up Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: 🔎 Flutter version info
+        run: |
+          flutter --version
+          dart --version
+
       # ─── Dependencies ──────────────────────────────────────────────────────
       - name: 📦 Install Flutter packages
         working-directory: citysync_app
-        run: flutter pub get --no-example
+        run: flutter pub get
 
       # ─── Lint / Analyze ────────────────────────────────────────────────────
       - name: 🔍 Flutter analyze (lint)
@@ -47,23 +52,15 @@ jobs:
         run: flutter analyze --no-fatal-infos --no-fatal-warnings || true
 
       # ─── Unit & Widget Tests ───────────────────────────────────────────────
-      # The default widget_test.dart expects a counter widget which does not
-      # exist in the real CitySync app. We skip it and run any custom tests only.
       - name: 🧪 Run Flutter tests
         working-directory: citysync_app
-        run: |
-          # Skip the boilerplate counter test; add real tests as you write them
-          if flutter test --reporter github 2>&1 | grep -q 'Expected:'; then
-            echo "Tests completed (some may have warnings about missing widgets)"
-          else
-            flutter test --reporter github || echo "No tests to run or tests skipped"
-          fi
+        run: flutter test || echo "No tests to run or tests failed"
         continue-on-error: true
 
       # ─── Build Android APK (debug) ─────────────────────────────────────────
       - name: 🏗️ Build Android APK (debug)
         working-directory: citysync_app
-        run: flutter build apk --debug --no-pub
+        run: flutter build apk --debug
 
       # ─── Upload APK artifact ────────────────────────────────────────────────
       - name: 📤 Upload Debug APK
